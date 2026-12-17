@@ -37,8 +37,8 @@ Donar en Ko-fi|Donate on Ko-fi
 Copia de seguridad|Backup
 Iniciar sesión con Google|Sign in with Google
 Ajustes de Google|Google settings
-Exportar TXT|Export TXT
-Importar TXT|Import TXT
+Exportar respaldo|Export backup
+Importar respaldo|Import backup
 Respaldo restaurado|Backup restored
 Ese archivo no es un respaldo válido|That file is not a valid backup
 Primero crea un evento|Create an event first
@@ -177,10 +177,35 @@ Tócalo en la pantalla principal.|Tap it on the main screen.
 ¿Es gratis?|Is it free?
 Sí, y sin anuncios.|Yes, and ad-free.
 Sonidos|Sounds
+Novedades|News
+Fijado|Pinned
+Tu versión está desactualizada|Your version is outdated
+Versión desactualizada|Outdated version
+Cargando…|Loading…
+No se pudieron cargar las novedades.|Couldn't load the news.
+Sin novedades por ahora.|No news for now.
+Barra de progreso desde|Progress bar starts
+Desde que se crea|From creation
+7 días antes|7 days before
+30 días antes|30 days before
+90 días antes|90 days before
+1 año antes|1 year before
+Personalizado (días)|Custom (days)
+Elegir fecha|Pick a date
+Días hasta la fecha límite|Days until the deadline
+Formato de la cuenta atrás|Countdown format
+Automático|Automatic
+Años|Years
+Meses|Months
+Semanas|Weeks
+Días|Days
+Horas|Hours
+Minutos|Minutes
+semana|week
 Celebrar al llegar|Celebrate on arrival
 ¿Necesito conexión a internet?|Do I need an internet connection?
 No. KumoCount funciona 100% sin conexión. Solo necesitas internet para sincronizar con Google Drive o abrir enlaces externos.|No. KumoCount works 100% offline. You only need internet to sync with Google Drive or open external links.
-Tus cuentas atrás se guardan directamente en tu dispositivo. Si quieres protegerlas al cambiar de teléfono, puedes exportar un respaldo en archivo .txt o usar la copia de seguridad en Google Drive.|Your countdowns are stored directly on your device. To protect them when changing phones, export a .txt backup or use the Google Drive backup.
+Tus cuentas atrás se guardan directamente en tu dispositivo. Si quieres protegerlas al cambiar de teléfono, puedes exportar un archivo backup.kumocount o usar la copia de seguridad en Google Drive.|Your countdowns are stored directly on your device. To protect them when changing phones, export a backup.kumocount file or use the Google Drive backup.
 ¿Cómo edito, elimino o cambio el orden de un evento?|How do I edit, delete or reorder an event?
 Toca cualquier evento para editarlo o eliminarlo. Para ordenarlos a tu gusto, entra a la pestaña "Mi orden", toca "Editar orden" y arrástralos.|Tap any event to edit or delete it. To order them your way, open the "My order" tab, tap "Edit order" and drag them.
 ¿Cómo funcionan las notificaciones?|How do notifications work?
@@ -190,7 +215,7 @@ Al crear o editar un evento, abre "Personalizar estilo". Puedes elegir el diseñ
 ¿Qué es el modo "Desde"?|What is "Since" mode?
 En vez de contar cuánto falta, cuenta cuánto tiempo ha pasado desde una fecha importante (como un aniversario, un logro o un hábito).|Instead of counting what's left, it counts how long it has been since an important date (like an anniversary, an achievement or a habit).
 ¿Cómo paso mis eventos a otro dispositivo?|How do I move my events to another device?
-Ve a Ajustes → Hacer copia de seguridad → Exportar TXT. En el otro dispositivo, elige "Importar TXT" y selecciona ese archivo.|Go to Settings → Back up → Export TXT. On the other device, choose "Import TXT" and select that file.
+Ve a Ajustes → Hacer copia de seguridad → Exportar respaldo. En el otro dispositivo, elige "Importar respaldo" y selecciona el archivo backup.kumocount.|Go to Settings → Back up → Export backup. On the other device, choose "Import backup" and select the backup.kumocount file.
 ¿Es gratis y sin anuncios?|Is it free and ad-free?
 Sí, KumoCount es completamente gratis y no muestra anuncios. Si te gusta el proyecto, puedes apoyarlo desde el botón de Ko-fi en Ajustes.|Yes, KumoCount is completely free and shows no ads. If you like the project, you can support it with the Ko-fi button in Settings.`;
 const D = {}; DICT.split('\n').forEach(l => { const i = l.indexOf('|'); if (i > 0) D[l.slice(0, i)] = l.slice(i + 1); });
@@ -205,6 +230,7 @@ function T(s) {
   if ((m = k.match(/^Cada (\d+) días$/))) return s.replace(k, 'Every ' + m[1] + ' days');
   if ((m = k.match(/^(\d+) etiquetas eliminadas$/))) return s.replace(k, m[1] + ' tags removed');
   if ((m = k.match(/^Desde el (.+)$/))) return s.replace(k, 'Since ' + m[1]);
+  if ((m = k.match(/^Tu versión \((.+)\) está desactualizada\. Última: (.+)$/))) return s.replace(k, 'Your version (' + m[1] + ') is outdated. Latest: ' + m[2]);
   if ((m = k.match(/^Última sincronización: (.+)$/))) return s.replace(k, 'Last sync: ' + m[1]);
   for (const [a, b] of PRE) if (k.startsWith(a)) return s.replace(a, b);
   return s;

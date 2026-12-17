@@ -38,11 +38,18 @@ function circle(c) {
 }
 
 // Fracción de tiempo que falta (entre 0 y 1)
+// Desde cuándo empieza a bajar la barra: 'created' (al crear), 'd:30' (30 días antes de la fecha) o 'date:AAAA-MM-DD'
+function progressStart(c, o) {
+  const p = c.pstart || 'created';
+  if (p.startsWith('d:')) return +o.t - (+p.slice(2) || 1)*864e5;
+  if (p.startsWith('date:')) return +new Date(p.slice(5)) || o.prev;
+  return o.prev;
+}
 function fraction(c) {
   if (!c.date) return 0;
   if (c.mode === 'up') return .55; // 'Desde': nivel fijo (anillo giratorio) en vez de una barra casi vacía
   const o = occ(c);
-  return Math.max(0, Math.min(1, (o.t-Date.now())/(o.t-o.prev||1))) || 0;
+  return Math.max(0, Math.min(1, (o.t-Date.now())/(o.t-progressStart(c,o)||1))) || 0;
 }
 
 function update(el, c) {

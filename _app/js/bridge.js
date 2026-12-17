@@ -11,6 +11,7 @@
   addEventListener('message', e => {
     const m = e.data;
     if (!m || m.source !== 'kumocount-native' || e.source !== window.parent) return;
+    if (m.action === 'back_button') { window.dispatchEvent(new Event('kc-back')); return; }   // botón Atrás de Android
     const p = pending.get(m.id); if (!p) return;
     pending.delete(m.id); clearTimeout(p.t);
     m.ok ? p.res(m.data || {}) : p.rej(new Error(m.error || 'Error nativo'));
@@ -26,11 +27,13 @@
       window.parent.postMessage({ source:'kumocount-web', id, action, payload }, '*');
     });
   }
-  const blobToBase64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
+  // Blob -> base64 (sin el prefijo "data:...;base64,")
+  const blobToBase64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(r.error || new Error('No se pudo leer el archivo')); r.readAsDataURL(blob); });
   const norm = n => ({ '1h':'60', '1d':'1440', '7d':'10080' }[n] || n || 'none');   // aviso = 'none' o minutos antes
 
   window.kcBridge = {
     isEmbedded: embedded, send, blobToBase64,
+    post: (action, payload = {}) => { if (embedded) window.parent.postMessage({ source:'kumocount-web', id:`msg_${Date.now()}_${++seq}`, action, payload }, '*'); },   // sin esperar respuesta
     exportFile: ({ filename, mimeType, content, isBase64 }) => send('export_file', { filename, mimeType, content, isBase64 }),
     shareImage: ({ filename, base64, title, text }) => send('share_image', { filename, base64, title, text }),
     requestNotificationPermission: () => send('request_notification_permission'),
@@ -38,7 +41,7 @@
     syncNotifications() {
       if (!embedded) return;
       clearTimeout(timer);
-      timer = setTimeout(() => send('sync_notifications', { enabled:!!notif, items:items.map(c => ({ id:c.id, name:c.name, desc:c.desc || '', date:c.date, allDay:!!c.allDay, repeat:c.repeat || 'none', every:c.every || 7, mode:c.mode || 'down', notify:norm(c.notify) })) }).catch(() => {}), 300);
+      timer = setTimeout(() => send('sync_notifications', { lang:LANG, enabled:!!notif, items:items.map(c => ({ id:c.id, name:c.name, desc:c.desc || '', date:c.date, allDay:!!c.allDay, repeat:c.repeat || 'none', every:c.every || 7, mode:c.mode || 'down', notify:c.mode === 'up' ? 'none' : norm(c.notify) })) }).catch(() => {}), 300);
     }
   };
   if (embedded || window.Capacitor?.isNativePlatform?.()) document.documentElement.classList.add('native');   // activa los estilos solo-móvil

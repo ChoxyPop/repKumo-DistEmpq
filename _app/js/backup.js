@@ -1,4 +1,9 @@
 // Copia de seguridad en TXT
+// Lee un respaldo comprimido (gzip) o, si es uno antiguo, texto plano
+async function leerRespaldo(file) {
+  const buf = await file.arrayBuffer(), u = new Uint8Array(buf);
+  return u[0] === 0x1f && u[1] === 0x8b ? await descomprimir(buf) : JSON.parse(new TextDecoder().decode(buf));
+}
 async function download(blob, name) {
   if (kcBridge.isEmbedded) {   // dentro de la app: el shell guarda el archivo
     const isText = blob.type.startsWith('text/');
@@ -21,13 +26,22 @@ function isValid(c) {
 
 function backupMenu() {
   open('Copia de seguridad', `<button class="btn ghost w-full mb-5" id="google"><svg width="22" height="22" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.700 1.2 9.200 3.600l6.900-6.900C35.900 2.400 30.500 0 24 0 14.600 0 6.500 5.400 2.600 13.200l8 6.200C12.400 13.700 17.700 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.500c0-1.600-.1-3.100-.4-4.500H24v9h12.900c-.6 3-2.300 5.500-4.800 7.200l7.700 6c4.500-4.200 7.200-10.400 7.200-17.700z"/><path fill="#FBBC05" d="M10.500 28.600a14.500 14.500 0 010-9.200l-8-6.200a24 24 0 000 21.600z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.500-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.500 42.600 14.600 48 24 48z"/></svg>${gSession()?'Ajustes de Google':'Iniciar sesión con Google'}</button>
-  <button class="btn w-full mb-4" id="exp"><i data-lucide="download"></i>Exportar TXT</button>
-  <label class="btn blue w-full"><i data-lucide="upload"></i>Importar TXT<input id="imp" type="file" accept=".txt" class="sr-only"></label>`, settings);
+  <button class="btn w-full mb-4" id="exp"><i data-lucide="download"></i>Exportar respaldo</button>
+  <label class="btn blue w-full"><i data-lucide="upload"></i>Importar respaldo<input id="imp" type="file" accept=".kumocount,.txt" class="sr-only"></label>`, settings);
   $('#google').onclick = googleEntry;
-  $('#exp').onclick = () => download(new Blob([JSON.stringify({items,tags,fonts})],{type:'text/plain'}), 'kumocount-respaldo.txt');
+  $('#exp').onclick = async () => {
+    try {
+      const gz = await comprimir({ app:'KumoCount', version:1, updatedAt:Date.now(), items, tags, fonts });   // Blob gzip
+      if (kcBridge.isEmbedded) {   // dentro de la app: gzip -> base64 -> shell
+        const content = await kcBridge.blobToBase64(gz);
+        await kcBridge.exportFile({ filename:'backup.kumocount', mimeType:'application/gzip', content, isBase64:true });
+        toast('Archivo guardado');
+      } else await download(gz, 'backup.kumocount');
+    } catch (e) { toast(e.message || 'No se pudo exportar'); }
+  };
   $('#imp').onchange = async e => {
     try {
-      const data = JSON.parse(await e.target.files[0].text());
+      const data = await leerRespaldo(e.target.files[0]);
       if (!data.items.every(isValid)) throw 0;
       // Se unen: si un evento ya existe, gana el del respaldo
       const ids = data.items.map(c => c.id);

@@ -92,11 +92,11 @@ async function sincronizar(auto = false) {
   try {
     if (!accessToken && !kcBridge.isEmbedded) { if (auto) return; await pedirToken(true); }
     const remoto = await buscarBackup(), local = estadoLocal();
-    if (!remoto) { await subirBackup(local); marcarSync(Date.now()); return toast('Primera copia subida a Google Drive'); }
+    if (!remoto) { await subirBackup(local); marcarSync(Date.now()); return auto || toast('Primera copia subida a Google Drive'); }
     const datos = await descargarBackup(remoto.id), tl = local.updatedAt || 0, tr = datos.updatedAt || 0;
     if (tl === tr) { marcarSync(Date.now()); return auto || toast('Todo está al día'); }
-    if (tl > tr) { await subirBackup(local, remoto.id); marcarSync(Date.now()); return toast('Cambios guardados en Google Drive'); }
-    if (tl === 0) { aplicarRemoto(datos); marcarSync(Date.now()); return toast('Copia descargada de Google Drive'); }
+    if (tl > tr) { await subirBackup(local, remoto.id); marcarSync(Date.now()); return auto || toast('Cambios guardados en Google Drive'); }
+    if (tl === 0) { aplicarRemoto(datos); marcarSync(Date.now()); return auto || toast('Copia descargada de Google Drive'); }
     // Conflicto: Drive tiene algo más nuevo que este dispositivo
     const usarNube = await ask(`Hay una copia más reciente en Google Drive (${new Date(tr).toLocaleString()}) que la de este dispositivo (${new Date(tl).toLocaleString()}).`, 'Usar la de Drive', 'Mantener la mía y sobrescribir Drive');
     if (usarNube) aplicarRemoto(datos); else await subirBackup(local, remoto.id);

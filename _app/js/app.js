@@ -66,6 +66,8 @@ function close(){sheet.classList.remove('open');root.classList.remove('sheet-ope
 
 // Al tocar un evento: información, descripción y botones Editar / Eliminar
 const NOT=[['none','Nunca'],['0','En el momento'],['5','5 minutos antes'],['30','30 minutos antes'],['60','1 hora antes'],['180','3 horas antes'],['1440','1 día antes'],['2880','2 días antes'],['10080','1 semana antes']];
+const PS=[['created','Desde que se crea'],['d:7','7 días antes'],['d:30','30 días antes'],['d:90','90 días antes'],['d:365','1 año antes']];
+const FM=[['auto','Automático'],['years','Años'],['months','Meses'],['weeks','Semanas'],['days','Días'],['hours','Horas'],['minutes','Minutos']];
 function detail(c){
  const d=new Date(c.date.slice(0,10)+'T'+(c.allDay?'00:00':c.date.slice(11)||'00:00'));
  const when=c.allDay?d.toLocaleDateString(LANG,{dateStyle:'full'}):d.toLocaleString(LANG,{dateStyle:'full',timeStyle:'short'});
@@ -82,7 +84,7 @@ function detail(c){
 function editor(item){
  const d=new Date(Date.now()+30*864e5);d.setMinutes(d.getMinutes()-d.getTimezoneOffset(),0,0);
  draft=item?{...item}:{id:Date.now().toString(36),name:'',date:d.toISOString().slice(0,16),style:'ring',bg:'#ffffff',num:'#58cc02',text:'#777777',bar:'#58cc02',font:'Nunito',img:''};
- draft={allDay:false,repeat:'none',every:7,border:true,mode:'down',tags:[],celebrate:true,desc:'',notify:item?'none':load('defnotify','none'),...draft};
+ draft={allDay:false,repeat:'none',every:7,border:true,mode:'down',tags:[],pstart:'created',fmt:'auto',celebrate:true,desc:'',notify:item?'none':load('defnotify','none'),...draft};
  draft.tags=[...draft.tags];
  if(!item)Object.assign(draft,load('default',{}));
  if(draft.bg==='#ffffff'&&!item&&root.dataset.app==='dark'){draft.bg='#281a47';draft.text='#d8ccf5'}
@@ -98,17 +100,21 @@ function editor(item){
  <label class="block">Fecha<input id="date" type="${draft.allDay?'date':'datetime-local'}" data-k="date" value="${draft.allDay?draft.date.slice(0,10):draft.date}"></label>
  <div id="repbox" class="pb-2" ${draft.mode==='up'?'hidden':''}><p>Repetir</p><div class="grid grid-cols-3 gap-3 mt-1">${[['none','Nunca'],['day','Diario'],['month','Mensual'],['year','Anual'],['custom','Cada X días']].map(([v,l])=>`<button class="btn ghost !px-1 text-sm ${draft.repeat===v?'on':''}" data-repeat="${v}">${l}</button>`).join('')}</div></div>
  <label class="block !mt-6" id="everybox" ${draft.repeat==='custom'?'':'hidden'}>Cada cuántos días<input type="number" min="1" inputmode="numeric" data-k="every" value="${draft.every}"></label>
+ <div id="downonly" class="space-y-4" ${draft.mode==='up'?'hidden':''}>
  <div class="box p-3 flex justify-between items-center"><span class="flex gap-2 items-center"><i data-lucide="party-popper" class="w-5 text-[#ff9600]"></i>Celebrar al llegar</span><button class="sw" role="switch" aria-label="Celebrar al llegar" aria-checked="${draft.celebrate!==false}" id="celeb"></button></div>
  <div><p class="flex gap-2 items-center"><i data-lucide="bell" class="w-5 text-[#ff9600]"></i>Avisarme</p>
  <span class="sel mt-2"><select id="nsel" aria-label="Cuándo avisar">${NOT.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}<option value="custom">Personalizado…</option></select><i data-lucide="chevron-down"></i></span>
  <div id="ncust" class="grid grid-cols-2 gap-3 mt-3" hidden><input id="nnum" type="number" min="1" inputmode="numeric" aria-label="Cantidad"><span class="sel"><select id="nunit" aria-label="Unidad"><option value="1">minutos</option><option value="60">horas</option><option value="1440">días</option><option value="10080">semanas</option></select><i data-lucide="chevron-down"></i></span></div>
  <button class="btn ghost w-full text-sm mt-3" id="setnot"><i data-lucide="save"></i>Guardar aviso como predeterminado</button></div>
+ </div>
  <details class="box p-3"><summary><i data-lucide="sparkles" class="text-[#ff9600]"></i>Personalizar estilo<i data-lucide="chevron-right" class="end"></i></summary><div class="space-y-4 mt-3">
  <div class="grid grid-cols-3 gap-3">${[['ring','Barra','circle-dashed'],['liquid','Líquido','waves'],['bubbles','Burbujas','droplets'],['battery','Batería','battery-full'],['hourglass','Arena','hourglass']].map(([v,l,i])=>`<button class="btn ghost !px-1 text-sm flex-col ${draft.style===v?'on':''}" data-style="${v}"><i data-lucide="${i}"></i>${l}</button>`).join('')}</div>
  <div class="box p-3 grid grid-cols-4 gap-2">${pick('num','Número')}${pick('text','Texto')}${pick('bg','Fondo')}${pick('bar','Barra/agua')}</div>
  <div><p>Fuente</p><div id="fontgrid" class="grid grid-cols-3 gap-3 mt-1">${['Nunito','Fredoka','Baloo 2','Pacifico','Bebas Neue','Space Mono',...fonts.map(f=>f.name)].map(f=>`<button class="btn ghost !px-1 text-sm ${draft.font===f?'on':''}" style="font-family:'${f}'" data-font="${f}">${f}</button>`).join('')}</div><label class="btn ghost w-full mt-4 text-sm"><i data-lucide="type"></i>Importar fuente<input id="fontfile" type="file" accept=".ttf,.otf,.woff,.woff2" class="sr-only"></label></div>
  <label class="btn ghost w-full"><i data-lucide="image"></i>Elegir imagen de fondo<input id="file" type="file" accept="image/*" class="sr-only"></label>
  <button class="w-full underline text-sm" id="noimg">Quitar imagen</button>
+ <div><p>Barra de progreso desde</p><span class="sel mt-2"><select id="psel">${PS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}<option value="days">Personalizado (días)</option><option value="date">Elegir fecha</option></select><i data-lucide="chevron-down"></i></span><div id="pdays" class="mt-3" hidden><input id="pnum" type="number" min="1" inputmode="numeric" placeholder="Días hasta la fecha límite" aria-label="Días hasta la fecha límite"></div><div id="pdate" class="mt-3" hidden><input id="pdt" type="date" aria-label="Elegir fecha"></div></div>
+ <div><p>Formato de la cuenta atrás</p><span class="sel mt-2"><select id="fsel">${FM.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select><i data-lucide="chevron-down"></i></span></div>
  <div class="flex justify-between items-center">Borde en el texto<button class="sw" role="switch" aria-label="Borde en el texto" aria-checked="${draft.border}" id="border"></button></div>
  <button class="btn ghost w-full text-sm" id="setdef">Guardar este estilo como predeterminado</button>
  <button class="btn ghost w-full text-sm" id="factory">Restaurar estilo de fábrica</button>
@@ -142,10 +148,18 @@ function editor(item){
   v=v.toLowerCase();draft[h.dataset.hex]=v;body.querySelector(`input[type=color][data-k="${h.dataset.hex}"]`).value=v;paint();
  });
  $('#celeb').onclick=e=>{draft.celebrate=draft.celebrate===false;e.currentTarget.setAttribute('aria-checked',draft.celebrate)};
- const KEYS=['style','bg','num','text','bar','font','border'];
+ // Barra de progreso y formato de la cuenta atrás
+ const psel=$('#psel'),pnum=$('#pnum'),pdt=$('#pdt'),fsel=$('#fsel');
+ const setP=()=>{const p=draft.pstart||'created',pr=PS.some(([v])=>v===p),dt=p.startsWith('date:');psel.value=pr?p:dt?'date':'days';$('#pdays').hidden=pr||dt;$('#pdate').hidden=!dt;if(!pr&&!dt)pnum.value=p.slice(2);if(dt)pdt.value=p.slice(5,15)};
+ setP();fsel.value=draft.fmt||'auto';
+ psel.onchange=()=>{const v=psel.value;if(v==='days')draft.pstart='d:45';else if(v==='date'){pdt.value=pdt.value||new Date().toISOString().slice(0,10);draft.pstart='date:'+pdt.value}else draft.pstart=v;setP();paint()};
+ pnum.oninput=()=>{draft.pstart='d:'+Math.max(1,Math.floor(+pnum.value)||1);paint()};
+ pdt.onchange=()=>{if(pdt.value)draft.pstart='date:'+pdt.value;paint()};
+ fsel.onchange=()=>{draft.fmt=fsel.value;paint()};
+ const KEYS=['style','bg','num','text','bar','font','border','pstart','fmt'];
  $('#border').onclick=e=>{draft.border=!draft.border;e.currentTarget.setAttribute('aria-checked',draft.border);paint()};
  $('#setdef').onclick=()=>{if(save('default',Object.fromEntries(KEYS.map(k=>[k,draft[k]]))))toast('Estilo predeterminado guardado')};
- $('#factory').onclick=()=>{localStorage.removeItem('cdp_default');Object.assign(draft,{style:'ring',bg:'#ffffff',num:'#58cc02',text:'#777777',bar:'#58cc02',font:'Nunito',border:true});
+ $('#factory').onclick=()=>{localStorage.removeItem('cdp_default');Object.assign(draft,{style:'ring',bg:'#ffffff',num:'#58cc02',text:'#777777',bar:'#58cc02',font:'Nunito',border:true,pstart:'created',fmt:'auto'});setP();fsel.value='auto';
   body.querySelectorAll('[data-k]').forEach(i=>{if(i.type==='color')i.value=draft[i.dataset.k]});
   for(const k of['style','font'])body.querySelectorAll(`[data-${k}]`).forEach(x=>x.classList.toggle('on',x.dataset[k]===draft[k]));
   $('#border').setAttribute('aria-checked',true);syncHex();paint()};
@@ -168,7 +182,7 @@ function editor(item){
  for(const k of['style','font','repeat','mode'])body.querySelectorAll(`[data-${k}]`).forEach(b=>b.onclick=()=>{draft[k]=b.dataset[k];body.querySelectorAll(`[data-${k}]`).forEach(x=>x.classList.toggle('on',x===b));if(k==='mode'){const up=draft.mode==='up';
    if(up){draft.repeat='none';body.querySelectorAll('[data-repeat]').forEach(x=>x.classList.toggle('on',x.dataset.repeat==='none'));
     if(new Date(draft.date)>Date.now()){const n=new Date();n.setMinutes(n.getMinutes()-n.getTimezoneOffset());draft.date=n.toISOString().slice(0,draft.allDay?10:16);$('#date').value=draft.date}}
-   $('#repbox').hidden=up}
+   $('#repbox').hidden=up;$('#downonly').hidden=up}
   $('#everybox').hidden=draft.repeat!=='custom';paint()});
  $('#noimg').onclick=()=>{draft.img='';$('#file').value='';paint()};
  $('#file').onchange=e=>{const file=e.target.files[0];if(!file)return;const url=URL.createObjectURL(file),img=new Image(),target=draft;
@@ -191,13 +205,13 @@ function editor(item){
 
 const SITE='https://kumocount.choxypop.com/';
 const FAQ=[
- ['¿Dónde se guardan mis datos?', 'Tus cuentas atrás se guardan directamente en tu dispositivo. Si quieres protegerlas al cambiar de teléfono, puedes exportar un respaldo en archivo .txt o usar la copia de seguridad en Google Drive.'],
+ ['¿Dónde se guardan mis datos?', 'Tus cuentas atrás se guardan directamente en tu dispositivo. Si quieres protegerlas al cambiar de teléfono, puedes exportar un archivo backup.kumocount o usar la copia de seguridad en Google Drive.'],
  ['¿Necesito conexión a internet?', 'No. KumoCount funciona 100% sin conexión. Solo necesitas internet para sincronizar con Google Drive o abrir enlaces externos.'],
  ['¿Cómo edito, elimino o cambio el orden de un evento?', 'Toca cualquier evento para editarlo o eliminarlo. Para ordenarlos a tu gusto, entra a la pestaña "Mi orden", toca "Editar orden" y arrástralos.'],
  ['¿Cómo funcionan las notificaciones?', 'Actívalas en Ajustes y elige cuándo quieres recibir el aviso dentro de cada evento (en el momento, minutos, horas o días antes, o un tiempo personalizado).'],
  ['¿Cómo personalizo los colores, fuentes o imágenes?', 'Al crear o editar un evento, abre "Personalizar estilo". Puedes elegir el diseño (barra, líquido, burbujas, batería o reloj de arena), subir tu propia fuente (.ttf/.otf/.woff) o poner una imagen de fondo.'],
  ['¿Qué es el modo "Desde"?', 'En vez de contar cuánto falta, cuenta cuánto tiempo ha pasado desde una fecha importante (como un aniversario, un logro o un hábito).'],
- ['¿Cómo paso mis eventos a otro dispositivo?', 'Ve a Ajustes → Hacer copia de seguridad → Exportar TXT. En el otro dispositivo, elige "Importar TXT" y selecciona ese archivo.'],
+ ['¿Cómo paso mis eventos a otro dispositivo?', 'Ve a Ajustes → Hacer copia de seguridad → Exportar respaldo. En el otro dispositivo, elige "Importar respaldo" y selecciona el archivo backup.kumocount.'],
  ['¿Es gratis y sin anuncios?', 'Sí, KumoCount es completamente gratis y no muestra anuncios. Si te gusta el proyecto, puedes apoyarlo desde el botón de Ko-fi en Ajustes.']
 ];
 function settings(){
@@ -215,7 +229,7 @@ function settings(){
  <button class="box w-full p-4 flex gap-3 items-center text-left active:scale-95 transition" id="faq">${inner('circle-help','Preguntas frecuentes')}</button>
  ${link('message-circle','Enviar comentario','contacto')}
  <a class="box w-full p-4 flex gap-3 items-center active:scale-95 transition" href="https://ko-fi.com/choxypop" target="_blank" rel="noopener">${inner('heart','Donar en Ko-fi')}</a>
- <p class="text-center text-sm pt-4" style="color:var(--mu)">v1.0.0</p></div>`);
+ <p class="text-center text-sm pt-4" style="color:var(--mu)">v${APP_VERSION}</p></div>`);
  body.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{theme=x.dataset.t;save('theme',theme);applyTheme();settings()});
  $('#nt').onclick=async e=>{
   const btn=e.currentTarget,on=!notif;
@@ -286,3 +300,13 @@ kcBridge.syncNotifications(); // al abrir la app: manda los eventos al shell
 
 // Pantalla de carga: se quita cuando la app, las fuentes y el tema ya están listos (evita el parpadeo claro -> oscuro)
 Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]).then(()=>setTimeout(()=>{const b=$('#boot');if(!b)return;b.classList.add('out');setTimeout(()=>b.remove(),500)},350));
+
+$('#news').onclick=newsOpen;
+newsInit();   // al entrar: punto rojo y lectura de news.json
+// Botón Atrás de Android: cierra lo que esté abierto y, si no hay nada, pide salir de la app
+addEventListener('kc-back',()=>{
+ const dlg=document.querySelector('.fixed.inset-0.z-50 [data-r=""]');if(dlg)return dlg.click();
+ if(sheet.classList.contains('open'))return $('#back')?.click();
+ if(sorting){sorting=false;render();return}
+ kcBridge.post('exit_app');
+});

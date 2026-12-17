@@ -17,6 +17,9 @@ function left(c){
  let a=now, b=occ(c).t;
  if(up)[a,b]=[b,a]; // cuenta progresiva: desde la fecha hasta hoy
  if(b<=a)return +b===+a&&c.allDay?['🎉','¡Hoy!','']:up?['⏳','aún no','']:['🎉','¡Llegó!',''];
+ // Formato elegido (años, meses, semanas...): número con decimales, por ejemplo 7 días = 0.2 meses
+ const U=({years:[365.25*864e5,'año','años'],months:[30.4375*864e5,'mes','meses'],weeks:[7*864e5,'semana','semanas'],days:[864e5,'día','días'],hours:[36e5,'hora','horas'],minutes:[6e4,'minuto','minutos']})[c.fmt];
+ if(U){const x=(b-a)/U[0],r=x>=100?Math.round(x):Math.round(x*10)/10;return[String(r),r===1?U[1]:U[2],''];}
  let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();
  if(addM(a,m)>b)m--;
  const s=Math.floor((b-a)/1000), d=(c.allDay?Math.round:Math.floor)(s/86400), h=Math.floor(s/3600)%24, mi=Math.floor(s/60)%60, se=s%60;

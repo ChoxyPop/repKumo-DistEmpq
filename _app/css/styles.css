@@ -95,9 +95,11 @@ html.native ::-webkit-scrollbar{display:none}
 html.native #sheet{scrollbar-width:none;padding-top:calc(var(--sat) - 8px)!important}
 html.native #intro{padding-top:var(--sat)!important;padding-bottom:var(--sab)!important}
 html.native #body{padding-bottom:calc(var(--sab) + 32px)}
-html.native #add,html.native #share{bottom:calc(var(--sab) + 12px)!important}
+html.native #add,html.native #share,html.native #news{bottom:calc(var(--sab) + 12px)!important}
 html.native main{padding-bottom:calc(var(--sab) + 110px)}
 html.native,html.native *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html.native input,html.native textarea{-webkit-user-select:text;user-select:text}
 
 .hexin{padding:6px 2px!important;margin-top:6px;text-align:center;font-size:11px;border-radius:10px!important;text-transform:lowercase}
+.chip-n{display:inline-flex;gap:4px;align-items:center;padding:3px 10px;border-radius:99px;background:var(--line);font-size:12px}
+#newsdot{animation:dotpulse 1.8s ease-in-out infinite}@keyframes dotpulse{50%{transform:scale(1.25)}}

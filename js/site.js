@@ -94,10 +94,10 @@ if (form) form.onsubmit = async e => {
   btn.disabled = true; status.style.color = 'var(--mu)'; status.textContent = 'Enviando…';
   try {
     // El script espera: email, asunto y mensaje
-    const res = await fetch(FORM_URL, { method: 'POST', body: new URLSearchParams({ email: f.get('email'), asunto: f.get('asunto'), mensaje: f.get('mensaje') }) });
+    const res = await fetch(FORM_URL, { method: 'POST', body: new URLSearchParams({ email: f.get('email'), asunto: f.get('asunto'), mensaje: f.get('mensaje'), 'cf-turnstile-response': f.get('cf-turnstile-response') || '' }) });
     const text = await res.text();
     if (!text.startsWith('Success')) throw new Error(text);
-    status.style.color = '#58cc02'; status.textContent = '¡Mensaje enviado! Te responderemos pronto.'; form.reset();
+    status.style.color = '#58cc02'; status.textContent = '¡Mensaje enviado! Te responderemos pronto.'; form.reset(); window.turnstile?.reset();
   } catch {
     status.style.color = '#ff4b4b'; status.textContent = 'No se pudo enviar. Escríbenos a kumocount@choxypop.com o por WhatsApp.';
   }

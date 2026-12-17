@@ -56,6 +56,15 @@ Fuentes|Fonts
 Varias fuentes incluidas y la opción de importar la tuya.|Several fonts included, or import your own.
 Copia de seguridad|Backup
 Exporta un archivo TXT o sincroniza automáticamente con tu Google Drive.|Export a TXT file or sync automatically with your Google Drive.
+Rápida y liviana|Fast and lightweight
+Sonidos|Sounds
+Efectos de sonido al tocar, activar opciones y celebrar, que puedes silenciar cuando quieras.|Sound effects when you tap, toggle options and celebrate, which you can mute whenever you like.
+Arranca en segundos, casi al instante, y pesa unos 25 MB ya instalada.|Starts in seconds, almost instantly, and weighs about 25 MB once installed.
+¿Cuánto pesa y qué tan rápida es?|How big is it and how fast?
+Es muy liviana: ocupa aproximadamente 25 MB ya instalada y arranca en segundos o incluso en milisegundos.|It's very lightweight: about 25 MB once installed, and it starts in seconds or even milliseconds.
+¿Tiene sonidos?|Does it have sounds?
+Sí. KumoCount incluye efectos de sonido al tocar, activar opciones y celebrar, y puedes desactivarlos cuando quieras.|Yes. KumoCount includes sound effects when you tap, toggle options and celebrate, and you can turn them off any time.
+Exporta un archivo de respaldo o sincroniza automáticamente con tu Google Drive.|Export a backup file or sync automatically with your Google Drive.
 Etiquetas|Tags
 Crea, filtra y elimina etiquetas para organizar tus eventos.|Create, filter and delete tags to organize your events.
 Descripción del evento|Event description

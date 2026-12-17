@@ -51,7 +51,7 @@ async function shareCard(c) {
   cv.toBlob(blob => {
     $('#dl').onclick = () => download(blob, 'kumocount.png');
     $('#sh').onclick = () => {
-      if (kcBridge.isEmbedded) return kcBridge.shareImage({ filename:'kumocount.png', base64:cv.toDataURL('image/png').split(',')[1], title:'KumoCount', text:c.name }).catch(e => toast(e.message));
+      if (kcBridge.isEmbedded) return kcBridge.shareImage({ filename:'kumocount.png', base64:cv.toDataURL('image/png').split(',')[1], title:'KumoCount', lang:LANG, text:[T(c.mode==='up' ? 'Han pasado' : 'Faltan'), v[0], T(v[1]), T(c.mode==='up' ? 'desde' : 'para'), c.name].join(' ') }).catch(e => toast(e.message));
       const data = { files:[new File([blob],'kumocount.png',{type:'image/png'})] };
       if (navigator.canShare?.(data)) navigator.share(data).catch(()=>{});
       else toast('Este navegador no permite compartir. Usa Descargar.');
