@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KumoCount</title>
+<meta name="claude:search" content="App de cuenta atrás en español con estilo redondeado y animado. Permite crear y editar contadores circulares con barra o líquido con olas, colores, fuentes e imágenes de fondo, en tema claro u oscuro.">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Fredoka:wght@600&family=Baloo+2:wght@700&family=Pacifico&family=Bebas+Neue&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<style>#boot{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;transition:opacity .4s}html[data-app=dark] #boot{background:#1b1032}#boot.out{opacity:0;pointer-events:none}#boot .bar{width:170px;height:14px;border-radius:99px;background:#58cc0233;overflow:hidden}#boot .bar i{display:block;height:100%;width:0;border-radius:99px;background:#58cc02;animation:bootfill 1.6s cubic-bezier(.3,1,.4,1) forwards}#boot.out .bar i{animation:none;width:100%}#boot p{margin:0;color:#58cc02;font:900 24px system-ui,sans-serif}@keyframes bootfill{to{width:92%}}</style>
+<script>try{var t=JSON.parse(localStorage.getItem('cdp_theme'))||'system';document.documentElement.dataset.app=(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light'}catch(e){}</script>
+</head>
+<body>
+<div id="boot"><p>KumoCount</p><div class="bar"><i></i></div></div>
+<div class="deco float w-40 h-40 bg-[#58cc02] -left-16 top-24"></div><div class="deco float w-56 h-56 bg-[#ce82ff] -right-24 top-1/3" style="animation-delay:-1s"></div><div class="deco float w-28 h-28 bg-[#ffc800] left-6 bottom-16" style="animation-delay:-2s"></div><div class="deco float w-16 h-16 bg-[#1cb0f6] right-10 top-20"></div>
+<main class="max-w-5xl mx-auto px-5 pb-32">
+ <header class="flex justify-between items-center py-4">
+  <h1 class="text-2xl font-black text-[#58cc02]">KumoCount</h1>
+  <button class="btn ghost !p-3" id="cfg" aria-label="Ajustes"><i data-lucide="settings"></i></button>
+ </header>
+ <nav class="flex gap-3 mb-4"><button class="btn ghost text-sm flex-1" data-tab="time"><i data-lucide="clock"></i>Cronológico</button><button class="btn ghost text-sm flex-1" data-tab="custom"><i data-lucide="arrow-up-down"></i>Mi orden</button><button class="btn ghost !px-3" id="filter" aria-label="Filtrar por etiqueta"><i data-lucide="list-filter"></i></button></nav>
+ <div id="sortbar"></div>
+ <div id="list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+ <div id="more" class="py-6 flex justify-center items-center gap-3"></div>
+</main>
+<button class="btn blue fixed right-28 !rounded-3xl !p-5" style="bottom:calc(24px + env(safe-area-inset-bottom,0px))" id="share" aria-label="Compartir"><i data-lucide="share-2"></i></button>
+<button class="btn fixed right-5 !rounded-3xl !p-5" style="bottom:calc(24px + env(safe-area-inset-bottom,0px))" id="add" aria-label="Crear cuenta atrás"><i data-lucide="plus" stroke-width="4"></i></button>
+<section id="sheet" class="fixed inset-0 z-20 overflow-y-auto" style="background:var(--bg);padding-top:env(safe-area-inset-top,0px)"><div id="body" class="max-w-md mx-auto p-5 pb-16"></div></section>
+<div id="intro" class="fixed inset-0 z-30 hidden flex-col overflow-hidden" style="background:var(--bg);touch-action:pan-y;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)"></div>
+<div id="toast" role="status" class="fixed left-1/2 -translate-x-1/2 z-40 box px-4 py-3 w-max max-w-[90vw] hidden pop" style="bottom:110px"></div>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="js/i18n.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/countdown.js"></script>
+<script src="js/styles-renderer.js"></script>
+<script src="js/share-card.js"></script>
+<script src="js/backup.js"></script>
+<script src="js/google.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

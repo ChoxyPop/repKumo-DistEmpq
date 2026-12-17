@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contacto · KumoCount</title>
+<meta name="description" content="Escríbenos para reportar un error, enviar sugerencias o hacer una consulta sobre KumoCount. Respondemos a tu correo.">
+<meta name="robots" content="index,follow, max-image-preview:large">
+<meta name="author" content="ChoxyPop">
+<meta name="theme-color" content="#58cc02">
+<link rel="canonical" href="https://kumocount.choxypop.com/contacto">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KumoCount">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Contacto · KumoCount">
+<meta property="og:description" content="Escríbenos para reportar un error, enviar sugerencias o hacer una consulta sobre KumoCount. Respondemos a tu correo.">
+<meta property="og:url" content="https://kumocount.choxypop.com/contacto">
+<meta property="og:image" content="https://kumocount.choxypop.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="KumoCount, app de cuenta atrás gratis">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Contacto · KumoCount">
+<meta name="twitter:description" content="Escríbenos para reportar un error, enviar sugerencias o hacer una consulta sobre KumoCount. Respondemos a tu correo.">
+<meta name="twitter:image" content="https://kumocount.choxypop.com/og-image.png">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "ContactPage", "name": "Contacto KumoCount", "url": "https://kumocount.choxypop.com/contacto"}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://kumocount.choxypop.com/"}, {"@type": "ListItem", "position": 2, "name": "Contacto", "item": "https://kumocount.choxypop.com/contacto"}]}]</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('kc_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<div class="deco float w-40 h-40 bg-[#58cc02] -left-16 top-40"></div><div class="deco float w-56 h-56 bg-[#ce82ff] -right-24 top-1/3" style="animation-delay:-1s"></div><div class="deco float w-28 h-28 bg-[#ffc800] left-6 bottom-24" style="animation-delay:-2s"></div><div class="deco float w-16 h-16 bg-[#1cb0f6] right-10 top-32"></div>
+<header id="hdr"></header>
+<main class="max-w-5xl mx-auto px-5">
+
+<section class="py-12">
+ <h1 class="text-4xl font-black reveal">Contacto</h1>
+ <p class="mute mt-2 reveal">Cuéntanos qué necesitas y te responderemos al correo que dejes.</p>
+ <div class="grid md:grid-cols-5 gap-6 mt-8">
+  <form id="form" class="box p-6 md:col-span-3 space-y-4 reveal" novalidate>
+   <label class="block"><span class="lbl"><i data-lucide="mail-question" class="w-4 text-[#1cb0f6]"></i>Asunto</span>
+    <span class="sel"><select name="asunto" required>
+     <option>Reportar un error de la app</option><option>Enviar una sugerencia</option><option>Enviar un comentario</option><option>Hacer una consulta</option><option>Otro</option>
+    </select><i data-lucide="chevron-down" class=""></i></span></label>
+   <label class="block"><span class="lbl"><i data-lucide="at-sign" class="w-4 text-[#1cb0f6]"></i>Tu correo</span><input name="email" type="email" required placeholder="tucorreo@ejemplo.com" autocomplete="email"></label>
+   <label class="block"><span class="lbl"><i data-lucide="message-square-text" class="w-4 text-[#1cb0f6]"></i>Mensaje</span><textarea name="mensaje" rows="6" required maxlength="3000" placeholder="Escribe aquí tu mensaje"></textarea></label>
+   <input name="web" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+   <div class="cf-turnstile" data-sitekey="0x4AAAAAAG0mHZQ2PtPhHTA_"></div>
+   <button class="btn w-full" id="send" type="submit"><i data-lucide="send" class=""></i>Enviar mensaje</button>
+   <p id="status" role="status" class="text-center"></p>
+  </form>
+  <aside class="md:col-span-2 space-y-4">
+   <a class="box p-5 flex gap-3 items-center reveal" href="mailto:kumocount@choxypop.com"><i data-lucide="mail" class="text-[#1cb0f6]"></i><span class="flex-1 break-all">kumocount@choxypop.com</span><i data-lucide="chevron-right" class=""></i></a>
+   <a class="box p-5 flex gap-3 items-center reveal" href="https://wa.me/542494060873" target="_blank" rel="noopener"><i data-lucide="message-circle" class="text-[#58cc02]"></i><span class="flex-1">WhatsApp +54 249 406 0873</span><i data-lucide="chevron-right" class=""></i></a>
+   <a class="box p-5 flex gap-3 items-center reveal" href="index.html"><i data-lucide="house" class="text-[#ff9600]"></i><span class="flex-1">Volver al inicio</span><i data-lucide="chevron-right" class=""></i></a>
+  </aside>
+ </div>
+</section>
+</main>
+<footer id="ftr"></footer>
+<script src="js/i18n.js"></script>
+<script src="js/site.js"></script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+</body>
+</html>

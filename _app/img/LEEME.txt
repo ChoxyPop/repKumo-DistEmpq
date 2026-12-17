@@ -1,0 +1,3 @@
+Aquí van las imágenes de la guía de bienvenida:
+presentacion-1.png, presentacion-2.png, presentacion-3.png y presentacion-4.png
+(formato 4:3, por ejemplo 800x600).

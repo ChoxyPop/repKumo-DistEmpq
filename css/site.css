@@ -1,0 +1,86 @@
+/* Mismo estilo que la app: colores, botones 3D, tarjetas y fondo decorativo */
+:root{--bg:#fff;--card:#fff;--line:#e5e5e5;--tx:#3c3c3c;--mu:#777}
+:root[data-theme=dark]{--bg:#1b1032;--card:#281a47;--line:#43306e;--tx:#f5f0ff;--mu:#b2a3d6;color-scheme:dark}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Nunito,system-ui,sans-serif;font-weight:800;overflow-x:hidden}
+.mute{color:var(--mu);font-weight:600}
+a{color:inherit}
+.btn{--c:#58cc02;--s:#46a302;position:relative;overflow:hidden;background:var(--c);color:#fff;border-radius:16px;padding:12px 20px;box-shadow:0 5px 0 var(--s);font-weight:900;display:inline-flex;gap:8px;align-items:center;justify-content:center;transition:transform .08s,box-shadow .08s;cursor:pointer;text-decoration:none}
+.btn:active{transform:translateY(5px);box-shadow:0 0 0 var(--s)}
+.btn::before{content:"";position:absolute;top:6px;left:13px;width:12px;height:6px;border-radius:50%;transform:rotate(-22deg);background:#fff8;pointer-events:none}
+.btn::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:30%;background:linear-gradient(90deg,transparent,#fff7,transparent);transform:translateX(-160%) skewX(-20deg);animation:shine 4s ease-in-out infinite;pointer-events:none}
+@keyframes shine{60%{transform:translateX(-160%) skewX(-20deg)}90%,100%{transform:translateX(460%) skewX(-20deg)}}
+.blue{--c:#1cb0f6;--s:#1899d6}.red{--c:#ff4b4b;--s:#d63a3a}
+.ghost{--c:var(--card);--s:var(--line);color:var(--tx);border:2px solid var(--line)}
+.ghost::before,.ghost::after{display:none}
+.box{display:block;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:22px;text-decoration:none;transition:transform .2s}
+a.box:hover{transform:translateY(-3px)}
+.ico{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 #0002}
+.chip{display:inline-flex;gap:6px;align-items:center;padding:6px 14px;border-radius:99px;background:#58cc0222;color:#58cc02;font-weight:900}
+input,select,textarea{width:100%;margin-top:6px;background:var(--bg);color:var(--tx);border:2px solid var(--line);border-radius:14px;padding:12px;font:inherit;font-weight:700;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{border-color:#1cb0f6;box-shadow:0 0 0 4px #1cb0f633}
+.sel{position:relative;display:block}.sel select{appearance:none;padding-right:44px}.sel i,.sel svg{position:absolute;right:14px;top:50%;margin-top:-10px;pointer-events:none}
+.deco{position:fixed;z-index:-1;border-radius:50%;opacity:.16;pointer-events:none}
+.float{animation:float 3.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px) rotate(3deg)}}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .6s,transform .6s cubic-bezier(.3,1.3,.5,1)}
+.reveal.in{opacity:1;transform:none}
+.legal h1{font-size:2rem;font-weight:900}.legal h2{font-size:1.2rem;font-weight:900;margin:1.6rem 0 .5rem;color:#58cc02}
+.legal p,.legal li{font-weight:600;line-height:1.7;margin:.5rem 0}.legal ul{list-style:disc;padding-left:1.4rem}.legal a{color:#1cb0f6;text-decoration:underline}
+#hdr{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:2px solid var(--line)}
+/* Círculos de ejemplo (igual que en la app) */
+.circle{position:relative;width:100%;aspect-ratio:1;border-radius:50%;container-type:inline-size}
+.face{position:absolute;inset:0;border-radius:50%;overflow:hidden}
+.ring .face{inset:9%}
+.circle>svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.arc{transition:stroke-dashoffset 1.6s cubic-bezier(.3,1,.5,1)}
+.liq{position:absolute;left:0;width:100%;height:110%;transition:top 1.6s cubic-bezier(.3,1,.5,1)}
+.liq svg{position:absolute;width:200%;height:100%;animation:wave 3.5s linear infinite}
+.liq svg+svg{opacity:.45;animation-duration:6s}
+@keyframes wave{to{transform:translateX(-50%)}}
+.txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;text-align:center}
+.txt span{text-shadow:0.075em 0.000em 0 var(--o),0.069em 0.029em 0 var(--o),0.053em 0.053em 0 var(--o),0.029em 0.069em 0 var(--o),0.000em 0.075em 0 var(--o),-0.029em 0.069em 0 var(--o),-0.053em 0.053em 0 var(--o),-0.069em 0.029em 0 var(--o),-0.075em 0.000em 0 var(--o),-0.069em -0.029em 0 var(--o),-0.053em -0.053em 0 var(--o),-0.029em -0.069em 0 var(--o),-0.000em -0.075em 0 var(--o),0.029em -0.069em 0 var(--o),0.053em -0.053em 0 var(--o),0.069em -0.029em 0 var(--o);filter:drop-shadow(0 2px 2px #0005)}
+.num{font-size:30cqw}.unit{font-size:11cqw}.sub{font-size:7cqw}
+
+/* Corrección: el reset de Tailwind pisaba los campos del formulario, por eso se usa "form" para ganar prioridad */
+form input,form select,form textarea{display:block;width:100%;margin-top:8px;padding:13px 16px;background:var(--bg);color:var(--tx);border:2px solid var(--line);border-bottom-width:4px;border-radius:16px;font:inherit;font-weight:700;outline:none}
+form textarea{resize:vertical;min-height:140px;line-height:1.5}
+form input::placeholder,form textarea::placeholder{color:var(--mu);opacity:.7;font-weight:600}
+form select{cursor:pointer}
+form input:focus,form select:focus,form textarea:focus{border-color:#1cb0f6;box-shadow:0 0 0 4px #1cb0f633}
+form .sel svg{position:absolute;right:16px;top:50%;margin-top:-4px;width:20px;height:20px;color:var(--mu)}
+.lbl{display:flex;gap:8px;align-items:center}
+.on{--c:#ce82ff;--s:#a855d9;color:#fff;border-color:#a855d9}
+.flex-col{flex-direction:column}
+#ftr a:hover{color:#58cc02}
+.legal h2{display:flex;gap:12px;align-items:center}
+.ico2{width:36px;height:36px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;flex:none;box-shadow:0 3px 0 #0002}
+.legal h2 svg,.ico2 svg{width:20px;height:20px}
+.dot{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line),0 3px 0 2px var(--line);transition:transform .15s,box-shadow .15s;cursor:pointer}
+.dot.pick{transform:scale(1.18);box-shadow:0 0 0 3px #ce82ff,0 3px 0 3px #a855d9}
+input[type=range]{accent-color:#58cc02;width:100%;cursor:pointer}
+details>summary{list-style:none;display:flex;gap:12px;align-items:center;padding:16px 20px;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+details>summary .end{margin-left:auto;transition:transform .25s}
+details[open] summary .end{transform:rotate(90deg)}
+.fig{position:absolute;inset:0;width:100%;height:100%;opacity:.8}
+.fall{stroke-dasharray:3 3;animation:fall .5s linear infinite}
+@keyframes fall{to{stroke-dashoffset:-6}}
+.bub{position:absolute;border-radius:50%;background:#fff9;animation:rise 3s ease-in infinite}
+@keyframes rise{to{transform:translateY(-35cqw);opacity:0}}
+.btn:not(.ghost){box-shadow:0 5px 0 var(--s),inset 0 2px 0 #fff3}
+.btn:not(.ghost):active{box-shadow:0 0 0 var(--s),inset 0 2px 0 #fff3}
+.btn:active{transform:translateY(5px)!important}
+[hidden]{display:none!important}
+html{scrollbar-width:thin;scrollbar-color:#ce82ff88 transparent}
+
+.legal h3{font-weight:900;margin-top:1.2rem;font-size:1.05rem}
+.legal ol{list-style:decimal;padding-left:1.4rem}
+.legal h2{scroll-margin-top:90px}
+
+@media(max-width:640px){.legal h1{font-size:1.6rem;line-height:1.15}.legal{padding:1.25rem!important}}
+.chip{flex-wrap:wrap;line-height:1.25}
+.pbar{height:16px;border-radius:99px;background:var(--line);overflow:hidden}
+.pbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#58cc02,#89e219);animation:pfill 2.6s .3s cubic-bezier(.3,1,.4,1) forwards;position:relative;overflow:hidden}
+.pbar i::after{content:"";position:absolute;top:0;bottom:0;width:30%;background:linear-gradient(90deg,transparent,#fff8,transparent);animation:shine 2.2s ease-in-out infinite}
+@keyframes pfill{to{width:85%}}
