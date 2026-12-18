@@ -256,12 +256,12 @@ function filterMenu(){
 }
 
 function intro(){
- // Las imágenes están en la carpeta img/ (presentacion-1.png ... presentacion-4.png)
+ // Las escenas animadas están en js/intro-scenes.js
  const S=[['img/presentacion-1.png','#58cc02','¡Bienvenido a KumoCount!','Tu app de cuenta atrás totalmente gratis.'],['img/presentacion-2.png','#1cb0f6','Crea y respalda','Aquí podrás crear cuentas atrás de eventos y hacer copias de seguridad exportando en ZIP/TXT o usando tu cuenta de Google Drive.'],['img/presentacion-3.png','#ce82ff','¡Sin anuncios!','Nada de interrupciones. Incluye funciones que creerías de pago: imágenes dentro del círculo, colores, fuentes, reloj de arena, modo líquido y más.'],['img/presentacion-4.png','#ff9600','Próximamente','Widgets para tu pantalla de inicio.']];
  const el=$('#intro');let n=0,x=null,dx=0;
- el.innerHTML=`<div class="flex flex-1 min-h-0" id="track" style="transition:transform .4s cubic-bezier(.3,1.2,.5,1)">${S.map(s=>`<div class="w-full shrink-0 flex flex-col items-center justify-center text-center px-8 select-none"><img src="${s[0]}" alt="" draggable="false" onerror="this.style.visibility='hidden'" class="w-full max-w-xs aspect-[4/3] rounded-3xl object-contain mb-8 border-4" style="border-color:${s[1]};background:var(--card);box-shadow:0 8px 0 ${s[1]}55"><h2 class="text-3xl font-black mb-3">${s[2]}</h2><p class="text-lg max-w-sm" style="color:var(--mu)">${s[3]}</p></div>`).join('')}</div><div id="dots" class="flex justify-center gap-2 mb-5"></div><button class="btn mx-6 mb-8" id="next"></button>`;
- el.classList.replace('hidden','flex');
- const go=i=>{n=Math.max(0,Math.min(3,i));$('#track').style.transform=`translateX(${-n*100}%)`;$('#dots').innerHTML=S.map((_,k)=>`<span class="h-3 rounded-full transition-all" style="width:${k===n?32:12}px;background:${k===n?'#58cc02':'var(--line)'}"></span>`).join('');$('#next').textContent=n===3?'¡Empezar!':'Continuar'};
+ el.innerHTML=`<div class="flex flex-1 min-h-0" id="track" style="transition:transform .4s cubic-bezier(.3,1.2,.5,1)">${S.map((s,i)=>`<div class="sl w-full shrink-0 flex flex-col items-center justify-center text-center px-8 select-none"><div class="w-full max-w-xs aspect-[4/3] rounded-3xl mb-8 border-4 relative overflow-hidden" style="border-color:${s[1]};background:var(--card);box-shadow:0 8px 0 ${s[1]}55" aria-hidden="true">${INTRO_SCENES[i]}</div><h2 class="text-3xl font-black mb-3">${s[2]}</h2><p class="text-lg max-w-sm" style="color:var(--mu)">${s[3]}</p></div>`).join('')}</div><div id="dots" class="flex justify-center gap-2 mb-5"></div><button class="btn mx-6 mb-8" id="next"></button>`;
+ el.classList.replace('hidden','flex');icons();
+ const go=i=>{n=Math.max(0,Math.min(3,i));el.querySelectorAll('.sl').forEach((d,k)=>d.classList.toggle('act',k===n));$('#track').style.transform=`translateX(${-n*100}%)`;$('#dots').innerHTML=S.map((_,k)=>`<span class="h-3 rounded-full transition-all" style="width:${k===n?32:12}px;background:${k===n?'#58cc02':'var(--line)'}"></span>`).join('');$('#next').textContent=n===3?'¡Empezar!':'Continuar'};
  $('#next').onclick=()=>{if(n<3)return go(n+1);save('seen',true);el.classList.replace('flex','hidden')};
  const t=$('#track');
  t.onpointerdown=e=>{x=e.clientX;dx=0;t.setPointerCapture(e.pointerId);t.style.transition='none'};

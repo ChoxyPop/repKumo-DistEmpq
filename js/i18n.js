@@ -128,6 +128,7 @@ tucorreo@ejemplo.com|youremail@example.com
 Enviar mensaje|Send message
 Volver al inicio|Back to home
 Enviando…|Sending…
+Completa la verificación de seguridad (captcha) antes de enviar.|Complete the security check (captcha) before sending.
 ¡Mensaje enviado! Te responderemos pronto.|Message sent! We'll reply soon.
 No se pudo enviar. Escríbenos a kumocount@choxypop.com o por WhatsApp.|Couldn't send. Email us at kumocount@choxypop.com or on WhatsApp.
 Completa todos los campos con un correo válido.|Fill in every field with a valid email.

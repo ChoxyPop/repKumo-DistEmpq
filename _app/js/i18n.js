@@ -169,6 +169,8 @@ Aquí podrás crear cuentas atrás de eventos y hacer copias de seguridad export
 ¡Sin anuncios!|No ads!
 Nada de interrupciones. Incluye funciones que creerías de pago: imágenes dentro del círculo, colores, fuentes, reloj de arena, modo líquido y más.|No interruptions. Includes features you'd expect to pay for: images inside the circle, colors, fonts, hourglass, liquid mode and more.
 Próximamente|Coming soon
+Crear|Create
+Gratis|Free
 Widgets para tu pantalla de inicio.|Widgets for your home screen.
 ¿Dónde se guardan mis datos?|Where is my data stored?
 En este dispositivo, con localStorage.|On this device, using localStorage.

@@ -7,13 +7,13 @@ const icon = n => `<i data-lucide="${n}"></i>`;
 
 // ----- Encabezado y pie (se repiten en todas las páginas) -----
 $('#hdr').innerHTML = `<div class="max-w-5xl mx-auto px-5 py-3 flex items-center gap-3">
- <a href="index.html" class="flex items-center gap-2 mr-auto text-xl font-black no-underline"><img src="img/logo.svg" alt="KumoCount" class="h-10 w-auto" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'☁️',className:'text-3xl'}))"><span class="hidden sm:inline text-[#58cc02]">KumoCount</span></a>
- <a href="contacto.html" class="btn ghost !py-2 !px-3 text-sm" aria-label="Contacto">${icon('mail')}<span class="hidden sm:inline">Contacto</span></a>
+ <a href="/" class="flex items-center gap-2 mr-auto text-xl font-black no-underline"><img src="img/logo.svg" alt="KumoCount" class="h-10 w-auto" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'☁️',className:'text-3xl'}))"><span class="hidden sm:inline text-[#58cc02]">KumoCount</span></a>
+ <a href="/contacto" class="btn ghost !py-2 !px-3 text-sm" aria-label="Contacto">${icon('mail')}<span class="hidden sm:inline">Contacto</span></a>
  <button id="lang" class="btn ghost !py-2 !px-3 text-sm" aria-label="Language">${icon('languages')}<span>${LANG === 'en' ? 'ES' : 'EN'}</span></button>
  <button id="theme" class="btn ghost !py-2 !px-3" aria-label="Cambiar tema">${icon('moon')}</button>
- <a href="app/" class="btn !py-2 text-sm">${icon('rocket')}<span class="hidden sm:inline">Abrir app</span></a></div>`;
+ <a href="/app/" class="btn !py-2 text-sm">${icon('rocket')}<span class="hidden sm:inline">Abrir app</span></a></div>`;
 $('#ftr').innerHTML = `<div class="max-w-5xl mx-auto px-5 py-10 mt-10 border-t-2 text-center space-y-4" style="border-color:var(--line)">
- <div class="flex flex-wrap justify-center gap-x-6 gap-y-2"><a href="terminos.html">Términos y condiciones</a><a href="privacidad.html">Política de privacidad</a><a href="contacto.html">Contacto</a><a href="${KOFI}" target="_blank" rel="noopener">Ko-fi</a></div>
+ <div class="flex flex-wrap justify-center gap-x-6 gap-y-2"><a href="/terminos">Términos y condiciones</a><a href="/privacidad">Política de privacidad</a><a href="/contacto">Contacto</a><a href="${KOFI}" target="_blank" rel="noopener">Ko-fi</a></div>
  <p class="mute">Hecho con cariño por ChoxyPop · © ${new Date().getFullYear()} KumoCount</p></div>`;
 for (const [id, url] of [['play', PLAY], ['kofi', KOFI]]) { const a = $('#' + id); if (a) a.href = url; }
 
@@ -89,18 +89,25 @@ const form = $('#form');
 if (form) form.onsubmit = async e => {
   e.preventDefault();
   const status = $('#status'), btn = $('#send'), f = new FormData(form);
+  const say = (msg, color) => { status.style.color = color; status.textContent = msg; };
   if (f.get('web')) return; // trampa para bots
-  if (!form.checkValidity()) { status.textContent = 'Completa todos los campos con un correo válido.'; status.style.color = '#ff4b4b'; return; }
-  btn.disabled = true; status.style.color = 'var(--mu)'; status.textContent = 'Enviando…';
+  if (!form.checkValidity()) return say('Completa todos los campos con un correo válido.', '#ff4b4b');
+  const token = f.get('cf-turnstile-response');   // lo agrega Turnstile dentro del formulario al resolverse
+  if (!token) return say('Completa la verificación de seguridad (captcha) antes de enviar.', '#ff4b4b');
+  btn.disabled = true; say('Enviando…', 'var(--mu)');
   try {
-    // El script espera: email, asunto y mensaje
-    const res = await fetch(FORM_URL, { method: 'POST', body: new URLSearchParams({ email: f.get('email'), asunto: f.get('asunto'), mensaje: f.get('mensaje'), 'cf-turnstile-response': f.get('cf-turnstile-response') || '' }) });
-    const text = await res.text();
+    // El script espera: email, asunto, mensaje y el token del captcha. Se manda en el cuerpo como texto simple.
+    const res = await fetch(FORM_URL, { method: 'POST', redirect: 'follow', body: new URLSearchParams({ email: f.get('email'), asunto: f.get('asunto'), mensaje: f.get('mensaje'), 'cf-turnstile-response': token }) });
+    const text = (await res.text()).trim();
     if (!text.startsWith('Success')) throw new Error(text);
-    status.style.color = '#58cc02'; status.textContent = '¡Mensaje enviado! Te responderemos pronto.'; form.reset(); window.turnstile?.reset();
-  } catch {
-    status.style.color = '#ff4b4b'; status.textContent = 'No se pudo enviar. Escríbenos a kumocount@choxypop.com o por WhatsApp.';
+    say('¡Mensaje enviado! Te responderemos pronto.', '#58cc02'); form.reset();
+  } catch (err) {
+    const m = String(err.message || '');
+    // Si el script respondió con un error propio (captcha, permisos...), se muestra el motivo; si no, mensaje genérico
+    say(/^Error: /.test(m) ? m : 'No se pudo enviar. Escríbenos a kumocount@choxypop.com o por WhatsApp.', '#ff4b4b');
+    console.error('Formulario:', m);
   }
+  window.turnstile?.reset();   // el token es de un solo uso: hay que pedir uno nuevo tras cada intento
   btn.disabled = false;
 };
 if (window.lucide) lucide.createIcons();
