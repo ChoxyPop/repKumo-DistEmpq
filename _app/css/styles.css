@@ -116,10 +116,10 @@ html.native input,html.native textarea{-webkit-user-select:text;user-select:text
 .s1{background:radial-gradient(circle at 50% 52%,#58cc0233,transparent 62%)}
 .s1-badge{position:absolute;left:50%;top:52%;width:40cqw;height:40cqw;margin:-20cqw 0 0 -20cqw;border-radius:50%;background:#58cc02;box-shadow:0 2cqw 0 #46a302;display:grid;place-items:center}
 .s1-hand{width:23cqw;height:23cqw;color:#fff;transform-origin:70% 92%}
-.sl.act .s1-badge{animation:pop .7s cubic-bezier(.3,1.6,.5,1) both}
-.sl.act .s1-hand{animation:wave 1.5s ease-in-out .6s infinite}
-@keyframes pop{from{transform:scale(0)}}
-@keyframes wave{0%,100%{transform:rotate(0)}15%{transform:rotate(-18deg)}30%{transform:rotate(22deg)}45%{transform:rotate(-14deg)}60%{transform:rotate(18deg)}75%{transform:rotate(0)}}
+.sl.act .s1-badge{animation:s1pop .7s cubic-bezier(.3,1.6,.5,1) both}
+.sl.act .s1-hand{animation:s1wave 1.5s ease-in-out .6s infinite}
+@keyframes s1pop{from{transform:scale(0)}}
+@keyframes s1wave{0%,100%{transform:rotate(0)}15%{transform:rotate(-18deg)}30%{transform:rotate(22deg)}45%{transform:rotate(-14deg)}60%{transform:rotate(18deg)}75%{transform:rotate(0)}}
 .s1-r{position:absolute;left:50%;top:52%;width:40cqw;height:40cqw;margin:-20cqw 0 0 -20cqw;border-radius:50%;border:1.2cqw solid #58cc02;opacity:0}
 .sl.act .s1-r{animation:ripple 2.4s ease-out infinite}.sl.act .s1-r.r2{animation-delay:1.2s}
 @keyframes ripple{from{transform:scale(1);opacity:.55}to{transform:scale(2);opacity:0}}
@@ -196,3 +196,19 @@ html.native input,html.native textarea{-webkit-user-select:text;user-select:text
 @keyframes wfill{from{stroke-dashoffset:100}}
 @keyframes wbar{from{width:0}}
 @media (prefers-reduced-motion:reduce){.scene *{animation:none!important}.s3-crown,.s3-rays,.s3-pill{opacity:1}.s2-hand{display:none}.cf{display:none}}
+
+/* ===== Rendimiento ===== */
+/* Solo se animan las tarjetas que se ven; el resto queda en pausa */
+#list>[data-id]:not(.live) *{animation-play-state:paused!important}
+html.pz #list *,html.pz .deco,html.sheet-open #list *,html.sheet-open .deco{animation-play-state:paused!important}
+html.hid *{animation-play-state:paused!important}
+/* El filtro de sombra obliga a repintar cada frame sobre el agua animada: solo en las vistas grandes */
+#list .txt{filter:none}
+#list>.live .liq svg,#list>.live .bub{will-change:transform}
+/* Con muchas tarjetas a la vez se simplifica: sin burbujas, sin segunda ola y sin arena cayendo */
+#list.lite .bub,#list.lite .liq svg+svg{display:none}
+#list.lite .fall{animation:none}
+.deco{will-change:transform}
+/* Intro: las escenas ya están promovidas a capa para que no haya tirones al pasar de diapositiva */
+.scene *{backface-visibility:hidden}
+.sl .scene i,.sl .scene svg,.sl .scene div,.sl .scene em{will-change:transform,opacity}

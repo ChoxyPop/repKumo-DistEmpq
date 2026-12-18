@@ -1,6 +1,5 @@
 // ===== Configuración: cambia estos enlaces =====
 const KOFI = 'https://ko-fi.com/choxypop';
-const PLAY = 'https://play.google.com/store/apps/details?id=TU.PAQUETE';
 const FORM_URL = 'https://script.google.com/macros/s/AKfycbwNz4tI4todN3qgEKkn5WNDzZoqeFYfw3O9ZnZ3aus0sHYWtagJhmMgHDHVsvxBdi8t4g/exec';
 const $ = s => document.querySelector(s);
 const icon = n => `<i data-lucide="${n}"></i>`;
@@ -15,7 +14,7 @@ $('#hdr').innerHTML = `<div class="max-w-5xl mx-auto px-5 py-3 flex items-center
 $('#ftr').innerHTML = `<div class="max-w-5xl mx-auto px-5 py-10 mt-10 border-t-2 text-center space-y-4" style="border-color:var(--line)">
  <div class="flex flex-wrap justify-center gap-x-6 gap-y-2"><a href="/terminos">Términos y condiciones</a><a href="/privacidad">Política de privacidad</a><a href="/contacto">Contacto</a><a href="${KOFI}" target="_blank" rel="noopener">Ko-fi</a></div>
  <p class="mute">Hecho con cariño por ChoxyPop · © ${new Date().getFullYear()} KumoCount</p></div>`;
-for (const [id, url] of [['play', PLAY], ['kofi', KOFI]]) { const a = $('#' + id); if (a) a.href = url; }
+for (const [id, url] of [['kofi', KOFI]]) { const a = $('#' + id); if (a) a.href = url; }
 
 $('#lang').onclick = () => setLang(LANG === 'en' ? 'es' : 'en');
 // Los textos legales solo existen en español por ahora

@@ -17,4 +17,4 @@ fonts.forEach(f => useFont(f).catch(() => {}));
 // Lista: scroll infinito ('scroll') o paginado ('page'); 8 eventos por tanda
 let listMode=load('listmode','scroll'), PAGE=8, shown=PAGE, page=0, sorting=false;
 const byId=id=>items.find(c=>c.id===id);
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';

@@ -55,9 +55,13 @@ function fraction(c) {
 function update(el, c) {
   const f = fraction(c);
   const v = c.date ? left(c) : ['?','elige fecha',''];
-  ['.num','.unit','.sub'].forEach((s,i) => { const n = el.querySelector(s); if (n.textContent !== v[i]) n.textContent = v[i]; });
-  const arc = el.querySelector('.arc'), liq = el.querySelector('.liq');
+  // Referencias guardadas (si el contenido se volvió a dibujar, se buscan de nuevo) y salida rápida si nada cambió
+  let q = el._q; if (!q || !q.n.isConnected) { q = el._q = { n: el.querySelector('.num'), u: el.querySelector('.unit'), s: el.querySelector('.sub'), arc: el.querySelector('.arc'), liq: el.querySelector('.liq'), fg: el.querySelector('.fig') }; el._k = ''; }
+  const key = v.join('|') + '|' + f.toFixed(4) + '|' + (c.mode || '');
+  if (el._k === key) return; el._k = key;
+  [q.n, q.u, q.s].forEach((n, i) => { if (n.textContent !== v[i]) n.textContent = v[i]; });
+  const arc = q.arc, liq = q.liq;
   if (arc && c.mode !== 'up') { arc.style.strokeDashoffset = 100-f*100; arc.style.opacity = f?1:0; }
   if (liq) liq.style.top = (100-f*95)+'%';
-  const fg = el.querySelector('.fig'), h = shapes(c.style, f).map(p => `<path d="${p.d}" class="${p.fall?'fall':''}" fill="${p.line?'none':c.bar}" stroke="${p.line?c.bar:'none'}" stroke-width="${p.line||0}" stroke-linejoin="round" opacity="${p.op??1}" ${p.clip?'clip-path="url(#hg)"':''}/>`).join(''); if (fg._h !== h) { fg.innerHTML = h; fg._h = h; }
+  const fg = q.fg, h = shapes(c.style, f).map(p => `<path d="${p.d}" class="${p.fall?'fall':''}" fill="${p.line?'none':c.bar}" stroke="${p.line?c.bar:'none'}" stroke-width="${p.line||0}" stroke-linejoin="round" opacity="${p.op??1}" ${p.clip?'clip-path="url(#hg)"':''}/>`).join(''); if (fg._h !== h) { fg.innerHTML = h; fg._h = h; }
 }

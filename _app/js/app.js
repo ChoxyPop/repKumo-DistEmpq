@@ -19,9 +19,10 @@ const io=new IntersectionObserver(es=>{
  const v=visible(),old=shown;if(old>=v.length)return;shown+=PAGE;
  $('#list').insertAdjacentHTML('beforeend',v.slice(old,shown).map((c,k)=>cardHTML(c,old+k)).join(''));
  io.disconnect();if(shown>=v.length)$('#more').innerHTML='';else io.observe($('#sentinel'));
- icons();tick();
+ watch();icons();tick();
 },{rootMargin:'400px'});
 function render(){
+ vio.disconnect();live.clear();lastOrder='';
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
  const v=visible(), max=Math.max(0,Math.ceil(v.length/PAGE)-1); page=Math.min(page,max);
  const list=listMode==='page'?v.slice(page*PAGE,page*PAGE+PAGE):v.slice(0,shown);
@@ -30,7 +31,9 @@ function render(){
  $('#list').innerHTML=list.length?list.map(cardHTML).join(''):`<div class="col-span-full text-center py-20"><img src="img/reloj-arena.svg" alt="" class="w-24 h-24 mx-auto float"><p class="text-xl mt-4">${filter?'Nada con esta etiqueta':'Aún no tienes cuentas atrás'}</p><p style="color:var(--mu)">Toca el botón + para crear la primera.</p></div>`;
  $('#more').innerHTML=listMode==='page'?(max?`<button class="btn ghost !px-3" id="pp" ${page?'':'disabled'} aria-label="Anterior"><i data-lucide="chevron-left"></i></button><span>${page+1} / ${max+1}</span><button class="btn ghost !px-3" id="pn" ${page<max?'':'disabled'} aria-label="Siguiente"><i data-lucide="chevron-right"></i></button>`:''):(v.length>shown?'<div id="sentinel" class="h-6"></div>':'');
  io.disconnect();if($('#sentinel'))io.observe($('#sentinel'));
- tick();icons();
+ // Primer pintado: se actualizan ya las primeras tarjetas (el observador de visibilidad se encarga del resto)
+ [...document.querySelectorAll('#list>[data-id]')].slice(0,12).forEach(el=>{const c=byId(el.dataset.id);c&&update(el,c)});
+ watch();tick();icons();
 }
 // Cada segundo solo se actualizan los círculos que se ven en pantalla (mucho más rápido)
 // Sonido de celebración cuando un evento llega a cero (si tiene "Celebrar al llegar" activado)
@@ -43,14 +46,23 @@ function celebrar(){
   if(p&&((p.fut&&!fut)||(t>p.t&&!c.allDay))){kcSound.play('celebrate');toast('🎉 '+c.name)}
  }
 }
+// Visibilidad: solo las tarjetas que se ven se actualizan y animan (sin medir la pantalla cada segundo)
+const live=new Set();let lastOrder='';
+const vio=new IntersectionObserver(es=>{
+ for(const e of es){
+  const el=e.target;
+  if(e.isIntersecting){if(!live.has(el)){live.add(el);el.classList.add('live');const c=byId(el.dataset.id);c&&update(el,c)}}
+  else{live.delete(el);el.classList.remove('live')}
+ }
+ $('#list').classList.toggle('lite',live.size>4);   // muchas a la vez: animaciones simplificadas
+},{rootMargin:'120px'});
+function watch(){document.querySelectorAll('#list>[data-id]:not([data-w])').forEach(el=>{el.dataset.w=1;vio.observe(el)})}
+// Pausa las animaciones cuando la app está en segundo plano
+document.addEventListener('visibilitychange',()=>root.classList.toggle('hid',document.hidden));
 function tick(){
  celebrar();
- if(!$('.drag'))arrange();
- document.querySelectorAll('#list>[data-id]').forEach(el=>{
-  const r=el.getBoundingClientRect();
-  if(el._u&&(r.bottom<-60||r.top>innerHeight+60))return;
-  el._u=1;const c=byId(el.dataset.id);c&&update(el,c);
- });
+ if(!$('.drag')){const o=sorted().map(c=>c.id).join();if(o!==lastOrder){lastOrder=o;arrange()}}   // solo reordena si cambió el orden
+ live.forEach(el=>{const c=byId(el.dataset.id);c?update(el,c):live.delete(el)});
  if(draft&&$('#prev'))update($('#prev'),draft);
  const dv=$('#dv');if(dv&&dv._c)update(dv,dv._c);
 }
@@ -205,13 +217,13 @@ function editor(item){
 
 const SITE='https://kumocount.choxypop.com/';
 const FAQ=[
- ['¿Dónde se guardan mis datos?', 'Tus cuentas atrás se guardan directamente en tu dispositivo. Si quieres protegerlas al cambiar de teléfono, puedes exportar un archivo backup.kumocount o usar la copia de seguridad en Google Drive.'],
+ ['¿Dónde se guardan mis datos?', 'Tus cuentas atrás se guardan directamente en tu dispositivo. Si quieres protegerlas al cambiar de teléfono, puedes exportar un archivo kumocount-backup.txt o usar la copia de seguridad en Google Drive.'],
  ['¿Necesito conexión a internet?', 'No. KumoCount funciona 100% sin conexión. Solo necesitas internet para sincronizar con Google Drive o abrir enlaces externos.'],
  ['¿Cómo edito, elimino o cambio el orden de un evento?', 'Toca cualquier evento para editarlo o eliminarlo. Para ordenarlos a tu gusto, entra a la pestaña "Mi orden", toca "Editar orden" y arrástralos.'],
  ['¿Cómo funcionan las notificaciones?', 'Actívalas en Ajustes y elige cuándo quieres recibir el aviso dentro de cada evento (en el momento, minutos, horas o días antes, o un tiempo personalizado).'],
  ['¿Cómo personalizo los colores, fuentes o imágenes?', 'Al crear o editar un evento, abre "Personalizar estilo". Puedes elegir el diseño (barra, líquido, burbujas, batería o reloj de arena), subir tu propia fuente (.ttf/.otf/.woff) o poner una imagen de fondo.'],
  ['¿Qué es el modo "Desde"?', 'En vez de contar cuánto falta, cuenta cuánto tiempo ha pasado desde una fecha importante (como un aniversario, un logro o un hábito).'],
- ['¿Cómo paso mis eventos a otro dispositivo?', 'Ve a Ajustes → Hacer copia de seguridad → Exportar respaldo. En el otro dispositivo, elige "Importar respaldo" y selecciona el archivo backup.kumocount.'],
+ ['¿Cómo paso mis eventos a otro dispositivo?', 'Ve a Ajustes → Hacer copia de seguridad → Exportar respaldo. En el otro dispositivo, elige "Importar respaldo" y selecciona el archivo kumocount-backup.txt.'],
  ['¿Es gratis y sin anuncios?', 'Sí, KumoCount es completamente gratis y no muestra anuncios. Si te gusta el proyecto, puedes apoyarlo desde el botón de Ko-fi en Ajustes.']
 ];
 function settings(){
@@ -257,17 +269,19 @@ function filterMenu(){
 
 function intro(){
  // Las escenas animadas están en js/intro-scenes.js
- const S=[['img/presentacion-1.png','#58cc02','¡Bienvenido a KumoCount!','Tu app de cuenta atrás totalmente gratis.'],['img/presentacion-2.png','#1cb0f6','Crea y respalda','Aquí podrás crear cuentas atrás de eventos y hacer copias de seguridad exportando en ZIP/TXT o usando tu cuenta de Google Drive.'],['img/presentacion-3.png','#ce82ff','¡Sin anuncios!','Nada de interrupciones. Incluye funciones que creerías de pago: imágenes dentro del círculo, colores, fuentes, reloj de arena, modo líquido y más.'],['img/presentacion-4.png','#ff9600','Próximamente','Widgets para tu pantalla de inicio.']];
+ const S=[['img/presentacion-1.png','#58cc02','¡Bienvenido a KumoCount!','Tu app de cuenta atrás totalmente gratis.'],['img/presentacion-2.png','#1cb0f6','Crea y respalda','Aquí podrás crear cuentas atrás de eventos y hacer copias de seguridad exportando un archivo TXT o usando tu cuenta de Google Drive.'],['img/presentacion-3.png','#ce82ff','¡Sin anuncios!','Nada de interrupciones. Incluye funciones que creerías de pago: imágenes dentro del círculo, colores, fuentes, reloj de arena, modo líquido y más.'],['img/presentacion-4.png','#ff9600','Próximamente','Widgets para tu pantalla de inicio.']];
  const el=$('#intro');let n=0,x=null,dx=0;
  el.innerHTML=`<div class="flex flex-1 min-h-0" id="track" style="transition:transform .4s cubic-bezier(.3,1.2,.5,1)">${S.map((s,i)=>`<div class="sl w-full shrink-0 flex flex-col items-center justify-center text-center px-8 select-none"><div class="w-full max-w-xs aspect-[4/3] rounded-3xl mb-8 border-4 relative overflow-hidden" style="border-color:${s[1]};background:var(--card);box-shadow:0 8px 0 ${s[1]}55" aria-hidden="true">${INTRO_SCENES[i]}</div><h2 class="text-3xl font-black mb-3">${s[2]}</h2><p class="text-lg max-w-sm" style="color:var(--mu)">${s[3]}</p></div>`).join('')}</div><div id="dots" class="flex justify-center gap-2 mb-5"></div><button class="btn mx-6 mb-8" id="next"></button>`;
- el.classList.replace('hidden','flex');icons();
+ el.classList.replace('hidden','flex');icons();root.classList.add('pz');
+ // Precarga: con todas las diapositivas activas un momento (tapadas por la pantalla de carga) se crean las capas y se compilan las animaciones
+ el.querySelectorAll('.sl').forEach(d=>d.classList.add('act'));
  const go=i=>{n=Math.max(0,Math.min(3,i));el.querySelectorAll('.sl').forEach((d,k)=>d.classList.toggle('act',k===n));$('#track').style.transform=`translateX(${-n*100}%)`;$('#dots').innerHTML=S.map((_,k)=>`<span class="h-3 rounded-full transition-all" style="width:${k===n?32:12}px;background:${k===n?'#58cc02':'var(--line)'}"></span>`).join('');$('#next').textContent=n===3?'¡Empezar!':'Continuar'};
- $('#next').onclick=()=>{if(n<3)return go(n+1);save('seen',true);el.classList.replace('flex','hidden')};
+ $('#next').onclick=()=>{if(n<3)return go(n+1);save('seen',true);root.classList.remove('pz');el.classList.replace('flex','hidden')};
  const t=$('#track');
  t.onpointerdown=e=>{x=e.clientX;dx=0;t.setPointerCapture(e.pointerId);t.style.transition='none'};
  t.onpointermove=e=>{if(x===null)return;dx=e.clientX-x;t.style.transform=`translateX(calc(${-n*100}% + ${dx}px))`};
  t.onpointerup=t.onpointercancel=()=>{if(x===null)return;x=null;t.style.transition='transform .4s cubic-bezier(.3,1.2,.5,1)';go(n+(dx<-50?1:dx>50?-1:0));dx=0};
- go(0);
+ window.introReady=new Promise(r=>setTimeout(()=>{go(0);r()},900));
 }
 $('#cfg').onclick=settings;
 $('#filter').onclick=filterMenu;
@@ -299,7 +313,7 @@ if(!load('seen',false))intro();
 kcBridge.syncNotifications(); // al abrir la app: manda los eventos al shell
 
 // Pantalla de carga: se quita cuando la app, las fuentes y el tema ya están listos (evita el parpadeo claro -> oscuro)
-Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]).then(()=>setTimeout(()=>{const b=$('#boot');if(!b)return;b.classList.add('out');setTimeout(()=>b.remove(),500)},350));
+Promise.race([Promise.all([document.fonts.ready,window.introReady||0]),new Promise(r=>setTimeout(r,2500))]).then(()=>setTimeout(()=>{const b=$('#boot');if(!b)return;b.classList.add('out');setTimeout(()=>b.remove(),500)},350));
 
 $('#news').onclick=newsOpen;
 newsInit();   // al entrar: punto rojo y lectura de news.json

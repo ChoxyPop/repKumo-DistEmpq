@@ -1,4 +1,4 @@
-// Copia de seguridad en TXT
+// Copia de seguridad: archivo kumocount-backup.txt (contenido comprimido con gzip)
 // Lee un respaldo comprimido (gzip) o, si es uno antiguo, texto plano
 async function leerRespaldo(file) {
   const buf = await file.arrayBuffer(), u = new Uint8Array(buf);
@@ -34,9 +34,9 @@ function backupMenu() {
       const gz = await comprimir({ app:'KumoCount', version:1, updatedAt:Date.now(), items, tags, fonts });   // Blob gzip
       if (kcBridge.isEmbedded) {   // dentro de la app: gzip -> base64 -> shell
         const content = await kcBridge.blobToBase64(gz);
-        await kcBridge.exportFile({ filename:'backup.kumocount', mimeType:'application/gzip', content, isBase64:true });
+        await kcBridge.exportFile({ filename:'kumocount-backup.txt', mimeType:'application/gzip', content, isBase64:true });
         toast('Archivo guardado');
-      } else await download(gz, 'backup.kumocount');
+      } else await download(gz, 'kumocount-backup.txt');
     } catch (e) { toast(e.message || 'No se pudo exportar'); }
   };
   $('#imp').onchange = async e => {

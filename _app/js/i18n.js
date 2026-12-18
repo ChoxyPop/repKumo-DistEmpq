@@ -165,7 +165,7 @@ Permiso de notificaciones denegado|Notification permission denied
 ¡Bienvenido a KumoCount!|Welcome to KumoCount!
 Tu app de cuenta atrás totalmente gratis.|Your completely free countdown app.
 Crea y respalda|Create and back up
-Aquí podrás crear cuentas atrás de eventos y hacer copias de seguridad exportando en ZIP/TXT o usando tu cuenta de Google Drive.|Create event countdowns and back them up by exporting ZIP/TXT or using your Google Drive account.
+Aquí podrás crear cuentas atrás de eventos y hacer copias de seguridad exportando un archivo TXT o usando tu cuenta de Google Drive.|Create event countdowns and back them up by exporting a TXT file or using your Google Drive account.
 ¡Sin anuncios!|No ads!
 Nada de interrupciones. Incluye funciones que creerías de pago: imágenes dentro del círculo, colores, fuentes, reloj de arena, modo líquido y más.|No interruptions. Includes features you'd expect to pay for: images inside the circle, colors, fonts, hourglass, liquid mode and more.
 Próximamente|Coming soon
@@ -207,7 +207,7 @@ semana|week
 Celebrar al llegar|Celebrate on arrival
 ¿Necesito conexión a internet?|Do I need an internet connection?
 No. KumoCount funciona 100% sin conexión. Solo necesitas internet para sincronizar con Google Drive o abrir enlaces externos.|No. KumoCount works 100% offline. You only need internet to sync with Google Drive or open external links.
-Tus cuentas atrás se guardan directamente en tu dispositivo. Si quieres protegerlas al cambiar de teléfono, puedes exportar un archivo backup.kumocount o usar la copia de seguridad en Google Drive.|Your countdowns are stored directly on your device. To protect them when changing phones, export a backup.kumocount file or use the Google Drive backup.
+Tus cuentas atrás se guardan directamente en tu dispositivo. Si quieres protegerlas al cambiar de teléfono, puedes exportar un archivo kumocount-backup.txt o usar la copia de seguridad en Google Drive.|Your countdowns are stored directly on your device. To protect them when changing phones, export a kumocount-backup.txt file or use the Google Drive backup.
 ¿Cómo edito, elimino o cambio el orden de un evento?|How do I edit, delete or reorder an event?
 Toca cualquier evento para editarlo o eliminarlo. Para ordenarlos a tu gusto, entra a la pestaña "Mi orden", toca "Editar orden" y arrástralos.|Tap any event to edit or delete it. To order them your way, open the "My order" tab, tap "Edit order" and drag them.
 ¿Cómo funcionan las notificaciones?|How do notifications work?
@@ -217,7 +217,7 @@ Al crear o editar un evento, abre "Personalizar estilo". Puedes elegir el diseñ
 ¿Qué es el modo "Desde"?|What is "Since" mode?
 En vez de contar cuánto falta, cuenta cuánto tiempo ha pasado desde una fecha importante (como un aniversario, un logro o un hábito).|Instead of counting what's left, it counts how long it has been since an important date (like an anniversary, an achievement or a habit).
 ¿Cómo paso mis eventos a otro dispositivo?|How do I move my events to another device?
-Ve a Ajustes → Hacer copia de seguridad → Exportar respaldo. En el otro dispositivo, elige "Importar respaldo" y selecciona el archivo backup.kumocount.|Go to Settings → Back up → Export backup. On the other device, choose "Import backup" and select the backup.kumocount file.
+Ve a Ajustes → Hacer copia de seguridad → Exportar respaldo. En el otro dispositivo, elige "Importar respaldo" y selecciona el archivo kumocount-backup.txt.|Go to Settings → Back up → Export backup. On the other device, choose "Import backup" and select the kumocount-backup.txt file.
 ¿Es gratis y sin anuncios?|Is it free and ad-free?
 Sí, KumoCount es completamente gratis y no muestra anuncios. Si te gusta el proyecto, puedes apoyarlo desde el botón de Ko-fi en Ajustes.|Yes, KumoCount is completely free and shows no ads. If you like the project, you can support it with the Ko-fi button in Settings.`;
 const D = {}; DICT.split('\n').forEach(l => { const i = l.indexOf('|'); if (i > 0) D[l.slice(0, i)] = l.slice(i + 1); });

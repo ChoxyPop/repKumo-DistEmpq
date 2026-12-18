@@ -9,11 +9,19 @@
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Fredoka:wght@600&family=Baloo+2:wght@700&family=Pacifico&family=Bebas+Neue&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
-<style>#boot{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#fff;transition:opacity .4s}html[data-app=dark] #boot{background:#1b1032}#boot.out{opacity:0;pointer-events:none}#boot .bar{width:170px;height:14px;border-radius:99px;background:#58cc0233;overflow:hidden}#boot .bar i{display:block;height:100%;width:0;border-radius:99px;background:#58cc02;animation:bootfill 1.6s cubic-bezier(.3,1,.4,1) forwards}#boot.out .bar i{animation:none;width:100%}#boot p{margin:0;color:#58cc02;font:900 24px system-ui,sans-serif}@keyframes bootfill{to{width:92%}}</style>
+<style>
+#boot{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:#66D50C;transition:opacity .45s,transform .45s}
+#boot.out{opacity:0;transform:scale(1.05);pointer-events:none}
+#boot .name{margin:0;color:#fff;font:900 40px/1 Nunito,system-ui,sans-serif;letter-spacing:0;text-shadow:0 5px 0 #4fae08;animation:btpop .6s cubic-bezier(.3,1.6,.5,1) both}
+#boot .bar{width:200px;height:12px;border-radius:99px;background:#4fae08;overflow:hidden}
+#boot .bar i{display:block;height:100%;width:100%;border-radius:99px;background:#fff;transform-origin:left;animation:btbar 2s cubic-bezier(.3,1,.4,1) forwards}
+@keyframes btpop{from{transform:scale(.4);opacity:0}}
+@keyframes btbar{from{transform:scaleX(.05)}to{transform:scaleX(.9)}}
+</style>
 <script>try{var t=JSON.parse(localStorage.getItem('cdp_theme'))||'system';document.documentElement.dataset.app=(t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light'}catch(e){}</script>
 </head>
 <body>
-<div id="boot"><p>KumoCount</p><div class="bar"><i></i></div></div>
+<div id="boot"><p class="name">KumoCount</p><div class="bar"><i></i></div></div>
 <div class="deco float w-40 h-40 bg-[#58cc02] -left-16 top-24"></div><div class="deco float w-56 h-56 bg-[#ce82ff] -right-24 top-1/3" style="animation-delay:-1s"></div><div class="deco float w-28 h-28 bg-[#ffc800] left-6 bottom-16" style="animation-delay:-2s"></div><div class="deco float w-16 h-16 bg-[#1cb0f6] right-10 top-20"></div>
 <main class="max-w-5xl mx-auto px-5 pb-32">
  <header class="flex justify-between items-center py-4">
