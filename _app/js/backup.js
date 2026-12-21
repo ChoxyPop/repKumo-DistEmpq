@@ -12,8 +12,9 @@ async function download(blob, name) {
     return;
   }
   const a = document.createElement('a');   // navegador normal
-  a.href = URL.createObjectURL(blob); a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  a.href = URL.createObjectURL(blob); a.download = name; a.style.display = 'none';
+  document.body.append(a); a.click();   // en el DOM para que Firefox también descargue
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
 }
 
 // Revisa cada evento importado para no aceptar datos dañinos
@@ -52,6 +53,7 @@ function backupMenu() {
       for (const f of data.fonts||[]) if (/^Mi fuente \d+$/.test(f.name) && /^data:[\w\/+.-]*;base64,[\w+\/=]+$/.test(f.data) && !fonts.some(x => x.name === f.name)) { fonts.push(f); useFont(f).catch(()=>{}); }
       save('fonts', fonts);
       if (save('items', next)) { items = next; render(); toast('Respaldo restaurado'); }
+      e.target.value = '';
     } catch { toast('Ese archivo no es un respaldo válido'); }
   };
 }

@@ -101,7 +101,13 @@ Tus eventos se guardan en tu dispositivo. Si quieres tenerlos a salvo, exporta u
 ¿Puedo salir de la prueba cuando quiera?|Can I leave the test whenever I want?
 Sí, pero para que la prueba cuente es importante mantener la app instalada durante los 14 días. Si no puedes, avísame y lo hablamos.|Yes, but for the test to count it's important to keep the app installed for the 14 days. If you can't, let me know and we'll talk.
 ¿Puedo usar KumoCount sin unirme?|Can I use KumoCount without joining?
-Sí, puedes usar la versión web desde la sección «Abrir app» mientras la versión de Android termina su prueba.|Yes, you can use the web version from the "Open app" section while the Android version finishes its test.
+Por ahora no: la versión web todavía está en desarrollo y la app de Android solo se puede instalar si estás en la lista de testers. Escríbeme y te agrego.|Not for now: the web version is still in development and the Android app can only be installed if you're on the testers list. Write to me and I'll add you.
+¿Qué diferencias hay entre la versión web y la app móvil?|What's the difference between the web version and the mobile app?
+La versión web necesita internet y guarda tus eventos en el navegador. Los avisos solo suenan con la pestaña abierta y compartir en redes no está disponible. La app móvil funciona sin conexión, avisa aunque esté cerrada y permite compartir. En ambas puedes respaldar en Google Drive o con un archivo TXT.|The web version needs internet and saves your events in the browser. Alerts only sound while the tab is open and sharing to social apps isn't available. The mobile app works offline, alerts you even when closed and lets you share. On both you can back up to Google Drive or with a TXT file.
+Importa desde tu calendario|Import from your calendar
+Trae tus eventos de Google Calendar, Apple Calendar u Outlook con un archivo .ics, y duplica cualquier evento con un toque.|Bring in your events from Google Calendar, Apple Calendar or Outlook with an .ics file, and duplicate any event with one tap.
+Español, inglés y portugués|Spanish, English and Portuguese
+Usa KumoCount en tu idioma. También puedes ocultar la etiqueta bajo el número o invertir el sentido de la barra.|Use KumoCount in your language. You can also hide the label under the number or reverse the bar direction.
 Etiquetas|Tags
 Crea, filtra y elimina etiquetas para organizar tus eventos.|Create, filter and delete tags to organize your events.
 Descripción del evento|Event description
@@ -115,6 +121,13 @@ Mira cuánto falta o cuánto tiempo ha pasado.|See how much is left or how long 
 Eventos que se repiten|Repeating events
 Diario, mensual, anual o cada cierta cantidad de días.|Daily, monthly, yearly or every few days.
 Imagen para compartir|Shareable image
+Crea imágenes lindas con fondos y formatos a elegir, listas para tus redes o mensajes.|Create beautiful images with backgrounds and formats of your choice, ready for your socials or messages.
+Compartir eventos|Share events
+Pásale un evento a un amigo con un código o enlace y lo importa en su app.|Send an event to a friend with a code or link and they import it in their app.
+Sonido de celebración|Celebration sound
+Elige entre tres sonidos o usa uno propio cuando llegue el gran día.|Pick one of three sounds or use your own when the big day arrives.
+Modo ahorro de batería|Battery saver mode
+Reduce animaciones para que funcione fluido en teléfonos modestos.|Reduces animations so it runs smoothly on modest phones.
 Crea una imagen lista para tus redes o mensajes.|Create an image ready for social media or messages.
 ¿Para qué usar|Ideas for using
 ?|
@@ -140,7 +153,7 @@ Puedes exportar un archivo TXT o iniciar sesión con Google para respaldar tus d
 ¿Se sincroniza automáticamente con Google Drive?|Does it sync automatically with Google Drive?
 Si inicias sesión con Google, KumoCount puede sincronizar tus eventos de forma automática en una carpeta privada de tu Drive. También puedes sincronizar a mano o borrar la copia cuando quieras.|If you sign in with Google, KumoCount can sync your events automatically to a private folder in your Drive. You can also sync manually or delete the copy whenever you want.
 ¿Puedo usar KumoCount en el navegador y en Android?|Can I use KumoCount in the browser and on Android?
-Sí. Funciona en el navegador desde la sección Abrir app y para Android está en prueba cerrada en Google Play (puedes unirte desde Descargar app).|Yes. It works in the browser via Open app, and the Android version is in closed testing on Google Play (you can join from Download app).
+La versión web todavía está en desarrollo (muy pronto). Para Android, la app está en prueba cerrada en Google Play: puedes unirte desde Descargar app.|The web version is still in development (coming very soon). On Android, the app is in closed testing on Google Play: you can join from Download app.
 ¿Qué puedo personalizar en cada cuenta atrás?|What can I customize in each countdown?
 El estilo de progreso (barra, agua con olas, burbujas, batería o reloj de arena), la imagen de fondo del círculo, los colores, la fuente, las etiquetas, una descripción y si se repite.|The progress style (bar, water with waves, bubbles, battery or hourglass), the circle's background image, colors, font, tags, a description and whether it repeats.
 ¿Puedo elegir cuándo me avisa de un evento?|Can I choose when I'm notified about an event?
@@ -174,6 +187,17 @@ KumoCount en tu navegador,|KumoCount in your browser,
 muy pronto|coming very soon
 Estamos terminando la versión web de la app. Mientras tanto, puedes unirte a la prueba cerrada para Android.|We're finishing the web version of the app. In the meantime, you can join the closed test for Android.
 Preparando todo…|Getting everything ready…
+Primero tienes que estar en mi lista de testers|First, you need to be on my testers list
+Para instalar la app, tu cuenta de Google Play debe estar en mi lista de testers. Si no lo estás, Google Play te mostrará «no encontrado». Envíame el correo de tu cuenta de Google Play y te agrego.|To install the app, your Google Play account must be on my testers list. If it isn't, Google Play will show "not found". Send me the email of your Google Play account and I'll add you.
+Envíame tu correo|Send me your email
+Escríbeme a kumocount@choxypop.com o por WhatsApp con el correo de la cuenta de Google que usas en Google Play.|Write to me at kumocount@choxypop.com or on WhatsApp with the email of the Google account you use on Google Play.
+Espera mi aviso|Wait for my confirmation
+Te agrego a la lista de testers y te confirmo. Sin este paso Google Play no encuentra la app.|I'll add you to the testers list and confirm. Without this step Google Play can't find the app.
+Acepta e instala|Accept and install
+Con el botón «Unirme a la prueba cerrada», desde tu Android y con esa misma cuenta, acepta ser tester y descarga KumoCount desde Google Play.|Use the "Join the closed test" button from your Android with that same account, accept being a tester and download KumoCount from Google Play.
+Google Play me dice «no encontrado», ¿qué hago?|Google Play says "not found", what do I do?
+Significa que tu cuenta todavía no está en mi lista de testers. Envíame el correo de tu cuenta de Google Play a kumocount@choxypop.com o por WhatsApp y te agrego. Después vuelve a abrir el enlace de la prueba cerrada con esa misma cuenta.|It means your account isn't on my testers list yet. Send me the email of your Google Play account at kumocount@choxypop.com or on WhatsApp and I'll add you. Then open the closed test link again with that same account.
+Contacto|Contact
 Sin instalar nada|Nothing to install
 Tus datos en tu dispositivo|Your data on your device
 Gratis y sin anuncios|Free and ad-free

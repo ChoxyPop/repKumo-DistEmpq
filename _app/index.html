@@ -3,16 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KumoCount</title>
+<style>html:not(.ready),html:not(.ready) body{background:#66D50C!important}
+@font-face{font-family:'Nunito Local';font-weight:600;font-display:swap;src:url(fonts/nunito-600.woff2) format('woff2')}@font-face{font-family:'Nunito Local';font-weight:800;font-display:swap;src:url(fonts/nunito-800.woff2) format('woff2')}@font-face{font-family:'Nunito Local';font-weight:900;font-display:swap;src:url(fonts/nunito-900.woff2) format('woff2')}</style>
+<title>KumoCount Web · Cuentas atrás online</title>
+<meta name="description" content="Usa KumoCount en tu navegador: crea cuentas atrás de eventos con estilos animados y respalda tus datos en Google Drive. Versión web online; para uso sin conexión y avisos, usa la app móvil.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#58cc02">
+<link rel="canonical" href="https://kumocount.choxypop.com/app/">
+<link rel="icon" type="image/svg+xml" href="/img/logo.svg">
+<meta property="og:type" content="website"><meta property="og:site_name" content="KumoCount"><meta property="og:title" content="KumoCount Web · Cuentas atrás online"><meta property="og:description" content="Cuentas atrás de eventos con estilos animados, directo en tu navegador."><meta property="og:url" content="https://kumocount.choxypop.com/app/"><meta property="og:image" content="https://kumocount.choxypop.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="App de cuenta atrás en español con estilo redondeado y animado. Permite crear y editar contadores circulares con barra o líquido con olas, colores, fuentes e imágenes de fondo, en tema claro u oscuro.">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Fredoka:wght@600&family=Baloo+2:wght@700&family=Pacifico&family=Bebas+Neue&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/web.css">
 <style>
 #boot{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:#66D50C;transition:opacity .45s,transform .45s}
 #boot.out{opacity:0;transform:scale(1.05);pointer-events:none}
-#boot .name{margin:0;color:#fff;font:900 40px/1 Nunito,system-ui,sans-serif;letter-spacing:0;text-shadow:0 5px 0 #4fae08;animation:btpop .6s cubic-bezier(.3,1.6,.5,1) both}
+#boot .name{margin:0;color:#fff;font:900 40px/1 'Nunito Local',Nunito,Arial,sans-serif;letter-spacing:0;text-shadow:0 5px 0 #4fae08;animation:btpop .6s cubic-bezier(.3,1.6,.5,1) both}
 #boot .bar{width:200px;height:12px;border-radius:99px;background:#4fae08;overflow:hidden}
 #boot .bar i{display:block;height:100%;width:100%;border-radius:99px;background:#fff;transform-origin:left;animation:btbar 2s cubic-bezier(.3,1,.4,1) forwards}
 @keyframes btpop{from{transform:scale(.4);opacity:0}}
@@ -40,6 +50,9 @@
 <div id="intro" class="fixed inset-0 z-30 hidden flex-col overflow-hidden" style="background:var(--bg);touch-action:pan-y;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)"></div>
 <div id="toast" role="status" class="fixed left-1/2 -translate-x-1/2 z-40 box px-4 py-3 w-max max-w-[90vw] hidden pop" style="bottom:110px"></div>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="js/devconsole.js"></script>
+<script src="js/textscale.js"></script>
+<script src="js/i18n-pt.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/bridge.js"></script>
 <script src="js/sound.js"></script>
@@ -48,9 +61,12 @@
 <script src="js/styles-renderer.js"></script>
 <script src="js/share-card.js"></script>
 <script src="js/backup.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/eventshare.js"></script>
 <script src="js/google.js"></script>
 <script src="js/news.js"></script>
 <script src="js/intro-scenes.js"></script>
 <script src="js/app.js"></script>
+<script src="js/web.js"></script>
 </body>
 </html>

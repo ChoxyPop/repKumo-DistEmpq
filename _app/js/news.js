@@ -5,7 +5,9 @@ let news = load('news', null), newsFailed = false, newsBusy = null, newsTry = +l
 const verCmp = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
 const okUrl = u => /^https?:\/\//i.test(u || '');
 const newsData = () => news && news.data;
-const outdated = () => { const v = newsData() && newsData().version; return !!v && verCmp(v, APP_VERSION) > 0; };
+const isWeb = () => root.classList.contains('web');
+const behind = () => { const v = newsData() && newsData().version; return !!v && verCmp(v, APP_VERSION) > 0; };
+const outdated = () => !isWeb() && behind();   // en la web el usuario no puede actualizar: se muestra otro aviso
 const fecha = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString(LANG, { dateStyle:'medium' }); };
 
 // Punto rojo: la primera vez, o cuando hay posts que todavía no viste
@@ -44,7 +46,7 @@ function newsRender() {
   else {
     const out = outdated();
     save('newsOpened', true); save('newsSeen', (d.posts || []).map(p => p.id)); newsDot();
-    html = `<div id="newslist">${out ? `<div class="box p-4 mb-4 flex gap-3 items-center" style="border-color:#ff9600"><i data-lucide="triangle-alert" class="text-[#ff9600] shrink-0"></i><div><p>Versión desactualizada</p><p class="text-sm" style="color:var(--mu)">Tu versión (${esc(APP_VERSION)}) está desactualizada. Última: ${esc(d.version)}</p></div></div>` : ''}
+    html = `<div id="newslist">${!out && isWeb() && behind() ? `<div class="box p-4 mb-4" style="border-color:#1cb0f6"><div class="flex gap-3 items-center"><i data-lucide="refresh-cw" class="text-[#1cb0f6] shrink-0"></i><div><p>Versión web en actualización</p><p class="text-sm" style="color:var(--mu)">Estamos actualizando la versión web para traer las nuevas funciones de la app móvil. Mientras tanto, si quieres, puedes descargar la versión de celular.</p></div></div><a class="btn blue w-full mt-3" href="${SITE}prueba-cerrada" target="_blank" rel="noopener"><i data-lucide="smartphone"></i>Descargar app</a></div>` : ''}${out ? `<div class="box p-4 mb-4 flex gap-3 items-center" style="border-color:#ff9600"><i data-lucide="triangle-alert" class="text-[#ff9600] shrink-0"></i><div><p>Versión desactualizada</p><p class="text-sm" style="color:var(--mu)">Tu versión (${esc(APP_VERSION)}) está desactualizada. Última: ${esc(d.version)}</p></div></div>` : ''}
     ${newsPosts().map(p => `<button class="box w-full text-left overflow-hidden mb-4 block active:scale-95 transition" data-p="${esc(p.id)}">${okUrl(p.image) ? `<img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" class="w-full aspect-[16/9] object-cover" onerror="this.remove()">` : ''}<div class="p-4"><div class="flex gap-2 flex-wrap mb-2">${chips(p, out)}</div><p class="text-lg">${esc(p.title)}</p><p class="mt-1" style="color:var(--mu)">${esc(p.summary || '')}</p><p class="text-xs mt-2" style="color:var(--mu)">${fecha(p.publishedAt)}</p></div></button>`).join('') || '<p class="text-center py-10" style="color:var(--mu)">Sin novedades por ahora.</p>'}</div>`;
   }
   open('Novedades', html);

@@ -19,9 +19,28 @@ const kcSound = (() => {
     off: () => { note(640, 0, .09, 'triangle'); note(420, .07, .13, 'triangle'); },
     tab: () => { note(330, 0, .06, 'square', .05, 2); note(660, .05, .09, 'triangle', .1); },
     pop: () => note(440, 0, .12, 'sine', .16, 2),
-    celebrate: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => note(f, i * .09, .22, 'triangle', .16)); [1047, 1319, 1568].forEach((f, i) => note(f, .5 + i * .08, .35, 'sine', .12)); }
+    celebrate: () => celebrate()
   };
-  return { get on() { return on; }, set(v) { on = v; try { localStorage.setItem('cdp_sound', JSON.stringify(v)); } catch {} }, play(n) { if (on) try { S[n](); } catch {} } };
+  // Sonidos de celebración: 3 generados + uno propio (archivo de audio guardado en el dispositivo)
+  const V = {
+    a: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => note(f, i * .09, .22, 'triangle', .16)); [1047, 1319, 1568].forEach((f, i) => note(f, .5 + i * .08, .35, 'sine', .12)); },
+    b: () => { [1319, 1568, 1976, 2349].forEach((f, i) => note(f, i * .11, .55, 'sine', .13)); note(2637, .5, .8, 'sine', .1); },
+    c: () => { [0, .14, .28].forEach(t => note(392, t, .12, 'square', .06)); [523, 659, 784].forEach(f => note(f, .46, .6, 'triangle', .14)); }
+  };
+  const ls = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+  let variant = ls('cdp_csound', 'a'), audio = null;
+  const customData = () => ls('cdp_csound_data', '');
+  function celebrate() {
+    if (variant === 'custom' && customData()) {
+      try { audio?.pause(); audio = new Audio(customData()); audio.play().catch(() => V.a()); setTimeout(() => audio?.pause(), 10000); return; } catch {}
+    }
+    (V[variant] || V.a)();
+  }
+  return { get variant() { return variant; }, get hasCustom() { return !!customData(); },
+    setVariant(v) { variant = v; try { localStorage.setItem('cdp_csound', v); } catch {} }, preview() { try { celebrate(); } catch {} },
+    setCustom(url) { try { localStorage.setItem('cdp_csound_data', url); return true; } catch { return false; } },
+    clearCustom() { try { localStorage.removeItem('cdp_csound_data'); } catch {} if (variant === 'custom') this.setVariant('a'); },
+    get on() { return on; }, set(v) { on = v; try { localStorage.setItem('cdp_sound', JSON.stringify(v)); } catch {} }, play(n) { if (on) try { S[n](); } catch {} } };
 })();
 // Se conectan solos: botones, tarjetas, pestañas e interruptores
 // El sonido suena al SOLTAR sobre el botón (no al tocar ni al pasar el dedo), y no si estabas haciendo scroll

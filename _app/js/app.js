@@ -54,7 +54,7 @@ const vio=new IntersectionObserver(es=>{
   if(e.isIntersecting){if(!live.has(el)){live.add(el);el.classList.add('live');const c=byId(el.dataset.id);c&&update(el,c)}}
   else{live.delete(el);el.classList.remove('live')}
  }
- $('#list').classList.toggle('lite',live.size>4);   // muchas a la vez: animaciones simplificadas
+ $('#list').classList.toggle('lite',saver||live.size>4);   // muchas a la vez: animaciones simplificadas
 },{rootMargin:'120px'});
 function watch(){document.querySelectorAll('#list>[data-id]:not([data-w])').forEach(el=>{el.dataset.w=1;vio.observe(el)})}
 // Pausa las animaciones cuando la app está en segundo plano
@@ -87,29 +87,38 @@ function detail(c){
  <div class="box p-4 flex gap-3 items-center"><i data-lucide="${c.mode==='up'?'history':'calendar'}" class="text-[#1cb0f6]"></i><span>${c.mode==='up'?'Desde el ':''}${when}</span></div>
  ${c.tags?.length?`<div class="flex flex-wrap gap-2">${c.tags.map(t=>`<span class="box px-3 py-1 text-sm flex gap-1 items-center"><i data-lucide="tag" class="w-4"></i>${esc(t)}</span>`).join('')}</div>`:''}
  ${c.desc?`<div class="box p-4 whitespace-pre-wrap" style="overflow-wrap:anywhere">${esc(c.desc)}</div>`:''}
- <button class="btn w-full" id="ed"><i data-lucide="pencil"></i>Editar</button><button class="btn red w-full" id="rm"><i data-lucide="trash-2"></i>Eliminar</button></div>`);
+ <div class="grid grid-cols-2 gap-3"><button class="btn" id="ed"><i data-lucide="pencil"></i>Editar</button><button class="btn blue" id="dup"><i data-lucide="copy"></i>Duplicar</button></div><button class="btn ghost w-full" id="evs"><i data-lucide="send"></i>Compartir evento</button><button class="btn red w-full" id="rm"><i data-lucide="trash-2"></i>Eliminar</button></div>`);
  const dv=$('#dv');dv.innerHTML=circle(c);dv._c=c;update(dv,c);
  $('#ed').onclick=()=>editor(c);
+ $('#evs').onclick=()=>shareEvent(c);
+ $('#dup').onclick=()=>{
+  const sfx=LANG==='en'?'copy':LANG==='pt'?'cópia':'copia';
+  const n={...c,id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:c.name.slice(0,31)+' ('+sfx+')',tags:[...(c.tags||[])],pos:Math.min(0,...items.map(x=>x.pos))-1,start:Date.now()};
+  const next=[...items,n];if(save('items',next)){items=next;render();toast('Evento duplicado');editor(n)}};
  $('#rm').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.lastChild.textContent='Toca otra vez para eliminar';return}items=items.filter(x=>x.id!==c.id);save('items',items);close();render();toast('Evento eliminado')};
 }
 
 function editor(item){
  const d=new Date(Date.now()+30*864e5);d.setMinutes(d.getMinutes()-d.getTimezoneOffset(),0,0);
  draft=item?{...item}:{id:Date.now().toString(36),name:'',date:d.toISOString().slice(0,16),style:'ring',bg:'#ffffff',num:'#58cc02',text:'#777777',bar:'#58cc02',font:'Nunito',img:''};
- draft={allDay:false,repeat:'none',every:7,border:true,mode:'down',tags:[],pstart:'created',fmt:'auto',celebrate:true,desc:'',notify:item?'none':load('defnotify','none'),...draft};
+ draft={allDay:false,repeat:'none',every:7,border:true,mode:'down',tags:[],pstart:'created',fmt:'auto',flip:false,hideUnit:false,celebrate:true,desc:'',notify:item?'none':load('defnotify','none'),...draft};
  draft.tags=[...draft.tags];
  if(!item)Object.assign(draft,load('default',{}));
  if(draft.bg==='#ffffff'&&!item&&root.dataset.app==='dark'){draft.bg='#281a47';draft.text='#d8ccf5'}
  const pick=(k,l)=>`<label class="text-center text-xs min-w-0">${l}<input type="color" data-k="${k}" value="${draft[k]}"><input type="text" class="hexin" data-hex="${k}" value="${draft[k]}" maxlength="7" spellcheck="false" autocapitalize="off" aria-label="Hex ${l}"></label>`;
  open(item?'Editar cuenta atrás':'Nueva cuenta atrás',`
- <div id="prev" class="w-52 mx-auto mb-5"></div>
+ <div id="prevw"><div id="prev" class="w-40 mx-auto"></div></div>
  <div class="space-y-4">
  <div class="grid grid-cols-2 gap-3">${[['down','Cuenta atrás','timer'],['up','Desde','history']].map(([v,l,i])=>`<button class="btn ghost text-sm ${draft.mode===v?'on':''}" data-mode="${v}"><i data-lucide="${i}"></i>${l}</button>`).join('')}</div>
  <label class="block"><i class="inline w-4 mr-1" data-lucide="pencil"></i>Nombre del evento<input data-k="name" maxlength="40" placeholder="Mi cumpleaños" value="${esc(draft.name)}"></label>
+ <label class="block">Fecha<input id="date" type="${draft.allDay?'date':'datetime-local'}" data-k="date" value="${draft.allDay?draft.date.slice(0,10):draft.date}"></label>
+ <div class="box p-3 flex justify-between items-center">Todo el día<button class="sw" role="switch" aria-label="Todo el día" aria-checked="${draft.allDay}" id="allday"></button></div>
+
+ <details class="box p-3 sec"><summary><i data-lucide="text" class="text-[#ff9600]"></i>Descripción y etiquetas<i data-lucide="chevron-right" class="end"></i></summary><div class="space-y-4 mt-3">
  <label class="block"><i class="inline w-4 mr-1" data-lucide="text"></i>Descripción<textarea data-k="desc" maxlength="500" rows="3" placeholder="Opcional">${esc(draft.desc)}</textarea></label>
  <div><p>Etiquetas</p><div id="tags" class="flex flex-wrap gap-2 my-2 pb-1"></div><div class="flex gap-2"><input id="newtag" maxlength="20" placeholder="Nueva etiqueta" aria-label="Nueva etiqueta"><button class="btn !px-3" id="addtag" aria-label="Agregar etiqueta"><i data-lucide="plus"></i></button></div></div>
- <div class="box p-3 flex justify-between items-center">Todo el día<button class="sw" role="switch" aria-label="Todo el día" aria-checked="${draft.allDay}" id="allday"></button></div>
- <label class="block">Fecha<input id="date" type="${draft.allDay?'date':'datetime-local'}" data-k="date" value="${draft.allDay?draft.date.slice(0,10):draft.date}"></label>
+ </div></details>
+ <details class="box p-3 sec" id="secrep" ${draft.mode==='up'?'hidden':''}><summary><i data-lucide="repeat" class="text-[#ff9600]"></i>Repetición y avisos<i data-lucide="chevron-right" class="end"></i></summary><div class="space-y-4 mt-3">
  <div id="repbox" class="pb-2" ${draft.mode==='up'?'hidden':''}><p>Repetir</p><div class="grid grid-cols-3 gap-3 mt-1">${[['none','Nunca'],['day','Diario'],['month','Mensual'],['year','Anual'],['custom','Cada X días']].map(([v,l])=>`<button class="btn ghost !px-1 text-sm ${draft.repeat===v?'on':''}" data-repeat="${v}">${l}</button>`).join('')}</div></div>
  <label class="block !mt-6" id="everybox" ${draft.repeat==='custom'?'':'hidden'}>Cada cuántos días<input type="number" min="1" inputmode="numeric" data-k="every" value="${draft.every}"></label>
  <div id="downonly" class="space-y-4" ${draft.mode==='up'?'hidden':''}>
@@ -119,15 +128,20 @@ function editor(item){
  <div id="ncust" class="grid grid-cols-2 gap-3 mt-3" hidden><input id="nnum" type="number" min="1" inputmode="numeric" aria-label="Cantidad"><span class="sel"><select id="nunit" aria-label="Unidad"><option value="1">minutos</option><option value="60">horas</option><option value="1440">días</option><option value="10080">semanas</option></select><i data-lucide="chevron-down"></i></span></div>
  <button class="btn ghost w-full text-sm mt-3" id="setnot"><i data-lucide="save"></i>Guardar aviso como predeterminado</button></div>
  </div>
- <details class="box p-3"><summary><i data-lucide="sparkles" class="text-[#ff9600]"></i>Personalizar estilo<i data-lucide="chevron-right" class="end"></i></summary><div class="space-y-4 mt-3">
+ </div></details>
+ <details class="box p-3 sec"><summary><i data-lucide="palette" class="text-[#ff9600]"></i>Apariencia<i data-lucide="chevron-right" class="end"></i></summary><div class="space-y-4 mt-3">
  <div class="grid grid-cols-3 gap-3">${[['ring','Barra','circle-dashed'],['liquid','Líquido','waves'],['bubbles','Burbujas','droplets'],['battery','Batería','battery-full'],['hourglass','Arena','hourglass']].map(([v,l,i])=>`<button class="btn ghost !px-1 text-sm flex-col ${draft.style===v?'on':''}" data-style="${v}"><i data-lucide="${i}"></i>${l}</button>`).join('')}</div>
+<div id="fliprow" class="box p-3 flex justify-between items-center" ${draft.style==='ring'?'':'hidden'}><span class="flex gap-2 items-center"><i data-lucide="flip-horizontal" class="w-5 text-[#1cb0f6]"></i>Invertir sentido de la barra</span><button class="sw" role="switch" aria-label="Invertir sentido de la barra" aria-checked="${!!draft.flip}" id="flip"></button></div>
  <div class="box p-3 grid grid-cols-4 gap-2">${pick('num','Número')}${pick('text','Texto')}${pick('bg','Fondo')}${pick('bar','Barra/agua')}</div>
  <div><p>Fuente</p><div id="fontgrid" class="grid grid-cols-3 gap-3 mt-1">${['Nunito','Fredoka','Baloo 2','Pacifico','Bebas Neue','Space Mono',...fonts.map(f=>f.name)].map(f=>`<button class="btn ghost !px-1 text-sm ${draft.font===f?'on':''}" style="font-family:'${f}'" data-font="${f}">${f}</button>`).join('')}</div><label class="btn ghost w-full mt-4 text-sm"><i data-lucide="type"></i>Importar fuente<input id="fontfile" type="file" accept=".ttf,.otf,.woff,.woff2" class="sr-only"></label></div>
  <label class="btn ghost w-full"><i data-lucide="image"></i>Elegir imagen de fondo<input id="file" type="file" accept="image/*" class="sr-only"></label>
  <button class="w-full underline text-sm" id="noimg">Quitar imagen</button>
- <div><p>Barra de progreso desde</p><span class="sel mt-2"><select id="psel">${PS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}<option value="days">Personalizado (días)</option><option value="date">Elegir fecha</option></select><i data-lucide="chevron-down"></i></span><div id="pdays" class="mt-3" hidden><input id="pnum" type="number" min="1" inputmode="numeric" placeholder="Días hasta la fecha límite" aria-label="Días hasta la fecha límite"></div><div id="pdate" class="mt-3" hidden><input id="pdt" type="date" aria-label="Elegir fecha"></div></div>
+ </div></details>
+ <details class="box p-3 sec"><summary><i data-lucide="sliders-horizontal" class="text-[#ff9600]"></i>Texto y progreso<i data-lucide="chevron-right" class="end"></i></summary><div class="space-y-4 mt-3">
+ <div class="flex justify-between items-center"><span class="flex gap-2 items-center"><i data-lucide="tag" class="w-5 text-[#1cb0f6]"></i>Mostrar etiqueta (unidad)</span><button class="sw" role="switch" aria-label="Mostrar etiqueta" aria-checked="${!draft.hideUnit}" id="lbl"></button></div>
  <div><p>Formato de la cuenta atrás</p><span class="sel mt-2"><select id="fsel">${FM.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select><i data-lucide="chevron-down"></i></span></div>
  <div class="flex justify-between items-center">Borde en el texto<button class="sw" role="switch" aria-label="Borde en el texto" aria-checked="${draft.border}" id="border"></button></div>
+ <div><p>Barra de progreso desde</p><span class="sel mt-2"><select id="psel">${PS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}<option value="days">Personalizado (días)</option><option value="date">Elegir fecha</option></select><i data-lucide="chevron-down"></i></span><div id="pdays" class="mt-3" hidden><input id="pnum" type="number" min="1" inputmode="numeric" placeholder="Días hasta la fecha límite" aria-label="Días hasta la fecha límite"></div><div id="pdate" class="mt-3" hidden><input id="pdt" type="date" aria-label="Elegir fecha"></div></div>
  <button class="btn ghost w-full text-sm" id="setdef">Guardar este estilo como predeterminado</button>
  <button class="btn ghost w-full text-sm" id="factory">Restaurar estilo de fábrica</button>
  </div></details>
@@ -150,6 +164,7 @@ function editor(item){
  // Colores: la vista previa se mueve mientras arrastras y el código hex se actualiza cuando eliges el color (evento "change")
  body.querySelectorAll('input[type=color]').forEach(i=>{
   let raf=0;
+  i.addEventListener('click',e=>{if(i._nat){i._nat=false;return}e.preventDefault();colorPop(i.value,v=>{i.value=v;draft[i.dataset.k]=v;syncHex();paint()},()=>{i._nat=true;i.click()})});
   i.oninput=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{draft[i.dataset.k]=i.value;paint()})};
   i.onchange=()=>{cancelAnimationFrame(raf);draft[i.dataset.k]=i.value;syncHex();paint()};
  });
@@ -168,10 +183,12 @@ function editor(item){
  pnum.oninput=()=>{draft.pstart='d:'+Math.max(1,Math.floor(+pnum.value)||1);paint()};
  pdt.onchange=()=>{if(pdt.value)draft.pstart='date:'+pdt.value;paint()};
  fsel.onchange=()=>{draft.fmt=fsel.value;paint()};
- const KEYS=['style','bg','num','text','bar','font','border','pstart','fmt'];
+ const KEYS=['style','bg','num','text','bar','font','border','pstart','fmt','flip','hideUnit'];
+ $('#lbl').onclick=e=>{draft.hideUnit=!draft.hideUnit;e.currentTarget.setAttribute('aria-checked',!draft.hideUnit);paint()};
+ $('#flip').onclick=e=>{draft.flip=!draft.flip;e.currentTarget.setAttribute('aria-checked',!!draft.flip);paint()};
  $('#border').onclick=e=>{draft.border=!draft.border;e.currentTarget.setAttribute('aria-checked',draft.border);paint()};
  $('#setdef').onclick=()=>{if(save('default',Object.fromEntries(KEYS.map(k=>[k,draft[k]]))))toast('Estilo predeterminado guardado')};
- $('#factory').onclick=()=>{localStorage.removeItem('cdp_default');Object.assign(draft,{style:'ring',bg:'#ffffff',num:'#58cc02',text:'#777777',bar:'#58cc02',font:'Nunito',border:true,pstart:'created',fmt:'auto'});setP();fsel.value='auto';
+ $('#factory').onclick=()=>{localStorage.removeItem('cdp_default');Object.assign(draft,{style:'ring',bg:'#ffffff',num:'#58cc02',text:'#777777',bar:'#58cc02',font:'Nunito',border:true,pstart:'created',fmt:'auto',flip:false,hideUnit:false});$('#lbl').setAttribute('aria-checked',true);$('#flip').setAttribute('aria-checked',false);$('#fliprow').hidden=draft.style!=='ring';setP();fsel.value='auto';
   body.querySelectorAll('[data-k]').forEach(i=>{if(i.type==='color')i.value=draft[i.dataset.k]});
   for(const k of['style','font'])body.querySelectorAll(`[data-${k}]`).forEach(x=>x.classList.toggle('on',x.dataset[k]===draft[k]));
   $('#border').setAttribute('aria-checked',true);syncHex();paint()};
@@ -194,8 +211,8 @@ function editor(item){
  for(const k of['style','font','repeat','mode'])body.querySelectorAll(`[data-${k}]`).forEach(b=>b.onclick=()=>{draft[k]=b.dataset[k];body.querySelectorAll(`[data-${k}]`).forEach(x=>x.classList.toggle('on',x===b));if(k==='mode'){const up=draft.mode==='up';
    if(up){draft.repeat='none';body.querySelectorAll('[data-repeat]').forEach(x=>x.classList.toggle('on',x.dataset.repeat==='none'));
     if(new Date(draft.date)>Date.now()){const n=new Date();n.setMinutes(n.getMinutes()-n.getTimezoneOffset());draft.date=n.toISOString().slice(0,draft.allDay?10:16);$('#date').value=draft.date}}
-   $('#repbox').hidden=up;$('#downonly').hidden=up}
-  $('#everybox').hidden=draft.repeat!=='custom';paint()});
+   $('#repbox').hidden=up;$('#downonly').hidden=up;$('#secrep').hidden=up}
+  $('#everybox').hidden=draft.repeat!=='custom';$('#fliprow').hidden=draft.style!=='ring';paint()});
  $('#noimg').onclick=()=>{draft.img='';$('#file').value='';paint()};
  $('#file').onchange=e=>{const file=e.target.files[0];if(!file)return;const url=URL.createObjectURL(file),img=new Image(),target=draft;
   img.onload=()=>{const s=Math.min(img.width,img.height),cv=document.createElement('canvas');cv.width=cv.height=400;cv.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,400,400);target.img=cv.toDataURL('image/jpeg',.75);URL.revokeObjectURL(url);if(draft===target)paint()};
@@ -224,8 +241,25 @@ const FAQ=[
  ['¿Cómo personalizo los colores, fuentes o imágenes?', 'Al crear o editar un evento, abre "Personalizar estilo". Puedes elegir el diseño (barra, líquido, burbujas, batería o reloj de arena), subir tu propia fuente (.ttf/.otf/.woff) o poner una imagen de fondo.'],
  ['¿Qué es el modo "Desde"?', 'En vez de contar cuánto falta, cuenta cuánto tiempo ha pasado desde una fecha importante (como un aniversario, un logro o un hábito).'],
  ['¿Cómo paso mis eventos a otro dispositivo?', 'Ve a Ajustes → Hacer copia de seguridad → Exportar respaldo. En el otro dispositivo, elige "Importar respaldo" y selecciona el archivo kumocount-backup.txt.'],
+ ['¿Puedo importar eventos de mi calendario?', 'Sí. En Ajustes → Importar desde calendario elige un archivo .ics (se exporta desde Google Calendar, Apple Calendar, Outlook, etc.) y marca los eventos que quieras traer.'],
+ ['¿Cómo comparto un evento con un amigo?', 'Toca el evento y pulsa "Compartir evento": se envía un código. Tu amigo lo pega en Ajustes → Importar evento compartido y el evento aparece en su app.'],
+ ['¿Cómo duplico un evento?', 'Toca el evento y pulsa "Duplicar". Se crea una copia que puedes editar al instante.'],
  ['¿Es gratis y sin anuncios?', 'Sí, KumoCount es completamente gratis y no muestra anuncios. Si te gusta el proyecto, puedes apoyarlo desde el botón de Ko-fi en Ajustes.']
 ];
+// Paleta de colores suaves y combinables con la app (en vez del selector nativo, muy saturado)
+const PALETTE=['#ffffff','#f5f1ff','#e9e3f7','#b9b0d1','#6b5f86','#3b2a5e','#281a47','#1b1032',
+ '#e8f9d4','#d5f3ff','#ffe9c9','#ffd9e4','#efe0ff','#fff6c2','#d4f5ea','#ffe0d6',
+ '#7bc043','#4fb3d9','#f2a65a','#ee7f9b','#a881e0','#f2c94c','#3fbfa0','#ef7f6a',
+ '#3f8f1e','#2a7fa8','#c97a2b','#c24f72','#7a4fc4','#b58f1a','#20907a','#c0503c'];
+function colorPop(cur,pick,native){
+ const d=document.createElement('div');d.id='cpop';
+ d.innerHTML=`<div><p class="text-lg">Elige un color</p><div class="sg">${PALETTE.map(c=>`<button style="background:${c}" data-c="${c}" aria-label="${c}" class="${c===cur?'on':''}"></button>`).join('')}</div><div class="grid grid-cols-2 gap-3"><button class="btn ghost text-sm" id="cmore"><i data-lucide="pipette"></i>Otro color</button><button class="btn text-sm" id="cok">Listo</button></div><p class="text-xs mt-3" style="color:var(--mu)">Para un código exacto, escribe el hex en el cuadro de abajo del color.</p></div>`;
+ document.body.append(d);icons();
+ const off=()=>d.remove();
+ d.onclick=e=>{if(e.target===d)off()};
+ d.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{pick(b.dataset.c);d.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b))});
+ d.querySelector('#cok').onclick=off;d.querySelector('#cmore').onclick=()=>{off();native()};
+}
 function settings(){
  const inner=(i,l)=>`<i data-lucide="${i}" class="text-[#1cb0f6]"></i><span class="flex-1">${l}</span><i data-lucide="chevron-right"></i>`;
  const link=(i,l,u)=>`<a class="box w-full p-4 flex gap-3 items-center active:scale-95 transition" href="${SITE+u}" target="_blank" rel="noopener">${inner(i,l)}</a>`;
@@ -234,24 +268,36 @@ function settings(){
  <div class="grid grid-cols-3 gap-3">${[['light','Claro','sun'],['dark','Oscuro','moon'],['system','Auto','monitor']].map(([v,l,i])=>`<button class="btn ghost !px-1 text-sm flex-col ${theme===v?'on':''}" data-t="${v}"><i data-lucide="${i}"></i>${l}</button>`).join('')}</div>
  <div class="box p-4 flex items-center gap-3"><i data-lucide="bell" class="text-[#ff9600]"></i><span class="flex-1">Notificaciones</span><button class="sw" role="switch" aria-label="Notificaciones" aria-checked="${notif}" id="nt"></button></div>
  <div class="box p-4 flex items-center gap-3"><i data-lucide="volume-2" class="text-[#1cb0f6]"></i><span class="flex-1">Sonidos</span><button class="sw" role="switch" aria-label="Sonidos" aria-checked="${kcSound.on}" id="snd"></button></div>
- ${title('languages','Idioma / Language')}<div class="grid grid-cols-2 gap-3">${[['es','Español'],['en','English']].map(([v,l])=>`<button class="btn ghost text-sm ${LANG===v?'on':''}" data-lang="${v}">${l}</button>`).join('')}</div>
+ <div id="csbox" class="box p-4"><div class="flex items-center gap-3 mb-3"><i data-lucide="party-popper" class="text-[#ce82ff]"></i><span class="flex-1">Sonido de celebración</span></div><div class="grid grid-cols-2 gap-2">${[['a','Fanfarria'],['b','Campanitas'],['c','¡Tadá!'],['custom','Mi sonido']].map(([v,l])=>`<button class="btn ghost !px-2 text-sm ${kcSound.variant===v?'on':''}" data-cs="${v}" ${v==='custom'&&!kcSound.hasCustom?'hidden':''}>${l}</button>`).join('')}</div><label class="btn ghost w-full text-sm mt-2"><i data-lucide="file-audio"></i>${kcSound.hasCustom?'Cambiar mi sonido':'Importar mi sonido'}<input id="csfile" type="file" accept="audio/*" class="sr-only"></label>${kcSound.hasCustom?'<button class="btn ghost w-full text-sm mt-2" id="csdel"><i data-lucide="trash-2"></i>Quitar mi sonido</button>':''}<p class="text-xs mt-2" style="color:var(--mu)">Suena en la app cuando un evento llega a cero. El sonido de las notificaciones lo controla el sistema.</p></div>
+ <div class="box p-4 flex items-center gap-3"><i data-lucide="battery-charging" class="text-[#58cc02]"></i><div class="flex-1"><p>Ahorro de batería</p><p class="text-xs" style="color:var(--mu)">Menos animaciones, para celulares lentos</p></div><button class="sw" role="switch" aria-label="Ahorro de batería" aria-checked="${saver}" id="sv"></button></div>
+ ${title('languages','Idioma / Language')}<div class="grid grid-cols-3 gap-3">${[['es','Español'],['en','English'],['pt','Português']].map(([v,l])=>`<button class="btn ghost text-sm ${LANG===v?'on':''}" data-lang="${v}">${l}</button>`).join('')}</div>
  ${title('list','Lista de eventos')}<div class="grid grid-cols-2 gap-3">${[['scroll','Scroll infinito','infinity'],['page','Paginado','book-open']].map(([v,l,i])=>`<button class="btn ghost text-sm ${listMode===v?'on':''}" data-lm="${v}"><i data-lucide="${i}"></i>${l}</button>`).join('')}</div>
  <button class="btn blue w-full" id="bk"><i data-lucide="cloud-upload"></i>Hacer copia de seguridad</button>
+ <button class="btn ghost w-full" id="ics"><i data-lucide="calendar-plus"></i>Importar desde calendario</button>
+ <button class="btn ghost w-full" id="imev"><i data-lucide="inbox"></i>Importar evento compartido</button>
  ${title('info','Información y soporte')}${link('file-text','Términos de servicio','terminos')}${link('shield','Política de privacidad','privacidad')}
  <button class="box w-full p-4 flex gap-3 items-center text-left active:scale-95 transition" id="faq">${inner('circle-help','Preguntas frecuentes')}</button>
  ${link('message-circle','Enviar comentario','contacto')}
  <a class="box w-full p-4 flex gap-3 items-center active:scale-95 transition" href="https://ko-fi.com/choxypop" target="_blank" rel="noopener">${inner('heart','Donar en Ko-fi')}</a>
- <p class="text-center text-sm pt-4" style="color:var(--mu)">v${APP_VERSION}</p></div>`);
+ <p class="text-center text-sm pt-4 select-none" style="color:var(--mu)" id="ver">v${APP_VERSION}</p></div>`);
+ // Oculto: 7 toques seguidos en el número de versión activan el modo desarrollador
+ {let n=0,tm;$('#ver').onclick=()=>{clearTimeout(tm);tm=setTimeout(()=>n=0,2500);if(++n<7)return;n=0;if(kcDev.on)return toast('El modo desarrollador ya está activo');kcDev.set(true);dlog('dev','Modo desarrollador activado · v'+APP_VERSION);toast('Modo desarrollador activado: usa el botón de consola');}}
  body.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{theme=x.dataset.t;save('theme',theme);applyTheme();settings()});
  $('#nt').onclick=async e=>{
   const btn=e.currentTarget,on=!notif;
   if(on&&kcBridge.isEmbedded){try{const r=await kcBridge.requestNotificationPermission();if(!r.granted)return toast('Permiso de notificaciones denegado')}catch(err){return toast(err.message)}}
   notif=on;save('notif',notif);btn.setAttribute('aria-checked',notif);
  };
+ body.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{kcSound.setVariant(b.dataset.cs);kcSound.preview();body.querySelectorAll('[data-cs]').forEach(x=>x.classList.toggle('on',x===b))});
+ $('#csfile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>700*1024)return toast('El audio es muy pesado (máximo 700 KB)');const r=new FileReader();r.onload=()=>{if(!kcSound.setCustom(r.result))return toast('No se pudo guardar el audio');kcSound.setVariant('custom');kcSound.preview();settings()};r.readAsDataURL(f)};
+ if($('#csdel'))$('#csdel').onclick=()=>{kcSound.clearCustom();settings()};
+ $('#sv').onclick=e=>{saver=!saver;save('saver',saver);e.currentTarget.setAttribute('aria-checked',saver);applySaver()};
  $('#snd').onclick=e=>{const v=!kcSound.on;kcSound.set(v);e.currentTarget.setAttribute('aria-checked',v)};
  body.querySelectorAll('[data-lang]').forEach(x=>x.onclick=()=>setLang(x.dataset.lang));
  body.querySelectorAll('[data-lm]').forEach(x=>x.onclick=()=>{listMode=x.dataset.lm;save('listmode',listMode);shown=PAGE;page=0;render();settings()});
  $('#bk').onclick=backupMenu;
+ $('#ics').onclick=icsMenu;
+ $('#imev').onclick=()=>importEventMenu();
  $('#faq').onclick=()=>open('Preguntas frecuentes',FAQ.map(([q,r])=>`<div class="box p-5 mb-3"><p class="text-[#58cc02]">${q}</p><p class="mt-1">${r}</p></div>`).join(''),settings);
 }
 
@@ -307,13 +353,16 @@ $('#list').onpointerdown=e=>{
  const up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);card.classList.remove('drag');items.forEach(c=>c.pos=ids.indexOf(c.id));save('items',items)};
  addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up);
 };
-render();icons();setInterval(tick,1000);
+let saver=load('saver',false);
+function applySaver(){root.classList.toggle('saver',!!saver);$('#list').classList.toggle('lite',!!saver||live.size>4)}
+applySaver();
+render();icons();kcDev.init();(function loop(){tick();setTimeout(loop,saver?2000:1000)})();
 if(!load('seen',false))intro();
 
 kcBridge.syncNotifications(); // al abrir la app: manda los eventos al shell
 
 // Pantalla de carga: se quita cuando la app, las fuentes y el tema ya están listos (evita el parpadeo claro -> oscuro)
-Promise.race([Promise.all([document.fonts.ready,window.introReady||0]),new Promise(r=>setTimeout(r,2500))]).then(()=>setTimeout(()=>{const b=$('#boot');if(!b)return;b.classList.add('out');setTimeout(()=>b.remove(),500)},350));
+Promise.race([Promise.all([document.fonts.ready,window.introReady||0]),new Promise(r=>setTimeout(r,2500))]).then(()=>setTimeout(()=>{const b=$('#boot');root.classList.add('ready');if(!b)return;b.classList.add('out');setTimeout(()=>b.remove(),500)},350));
 
 $('#news').onclick=newsOpen;
 newsInit();   // al entrar: punto rojo y lectura de news.json

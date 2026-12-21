@@ -7,6 +7,8 @@
   try { embedded = window.self !== window.top; } catch { embedded = true; }
   if (new URLSearchParams(location.search).has('embedded')) embedded = true;   // para probar: ?embedded=1
   const pending = new Map(); let seq = 0, timer;
+  // Para la consola de desarrollador: solo claves y tamaños (nunca el contenido ni los tokens)
+  const resumen = o => { try { return JSON.stringify(Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, typeof v === 'string' ? (v.length > 40 ? `[texto ${v.length}]` : /token/i.test(k) ? '[oculto]' : v) : (v && typeof v === 'object' ? '{…}' : v)]))); } catch { return '?'; } };
 
   addEventListener('message', e => {
     const m = e.data;
@@ -14,6 +16,7 @@
     if (m.action === 'back_button') { window.dispatchEvent(new Event('kc-back')); return; }   // botón Atrás de Android
     const p = pending.get(m.id); if (!p) return;
     pending.delete(m.id); clearTimeout(p.t);
+    if (typeof dlog === 'function') (m.ok ? dlog : derr)('puente', '← ' + p.a + ' ' + (m.ok ? 'ok' : 'ERROR') + ' (' + (Date.now() - p.t0) + ' ms) ' + (m.ok ? 'datos: ' + resumen(m.data) : 'error: ' + (m.error || '(sin texto)') + ' · respuesta: ' + JSON.stringify(m).slice(0, 300)));
     m.ok ? p.res(m.data || {}) : p.rej(new Error(m.error || 'Error nativo'));
   });
 
@@ -22,8 +25,9 @@
     return new Promise((res, rej) => {
       if (!embedded) return rej(new Error('No hay shell nativo'));
       const id = `msg_${Date.now()}_${++seq}`;
-      const t = setTimeout(() => { pending.delete(id); rej(new Error('El shell no respondió')); }, timeout);
-      pending.set(id, { res, rej, t });
+      const t = setTimeout(() => { pending.delete(id); if (typeof derr === 'function') derr('puente', '✕ ' + action + ': el shell no respondió en ' + timeout + ' ms'); rej(new Error('El shell no respondió')); }, timeout);
+      pending.set(id, { res, rej, t, a: action, t0: Date.now() });
+      if (typeof dlog === 'function') dlog('puente', '→ ' + action + ' ' + resumen(payload));
       window.parent.postMessage({ source:'kumocount-web', id, action, payload }, '*');
     });
   }

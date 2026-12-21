@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin · KumoCount</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#58cc02">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('kc_theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style>
+:root{--bg:#f7f7f7;--card:#fff;--tx:#3c3c3c;--mu:#777;--bd:#e5e5e5;--g:#58cc02;--gd:#46a302;--b:#1cb0f6;--bd2:#1899d6;--r:#ff4b4b;--rd:#ea2b2b;--in:#f1f1f1}
+html[data-theme=dark]{--bg:#131f24;--card:#1f2c33;--tx:#f1f7fb;--mu:#9fb1ba;--bd:#37464f;--in:#27363e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:800 15px/1.4 Nunito,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.hide{display:none!important}
+.wrap{max-width:860px;margin:0 auto;padding:16px 16px 120px}
+h1,h2,h3{margin:0;font-weight:900}
+.box{background:var(--card);border:2px solid var(--bd);border-radius:20px;padding:16px}
+.mu{color:var(--mu);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;padding:12px 18px;font-weight:900;text-transform:uppercase;letter-spacing:.4px;font-size:13px;cursor:pointer;color:#fff;background:var(--g);box-shadow:0 4px 0 var(--gd);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 transparent}
+.btn.blue{background:var(--b);box-shadow:0 4px 0 var(--bd2)}
+.btn.red{background:var(--r);box-shadow:0 4px 0 var(--rd)}
+.btn.ghost{background:var(--card);color:var(--tx);border:2px solid var(--bd);box-shadow:0 4px 0 var(--bd)}
+.btn.sm{padding:8px 12px;font-size:12px;border-radius:12px;box-shadow:0 3px 0 var(--gd)}
+.btn.sm.ghost{box-shadow:0 3px 0 var(--bd)}.btn.sm.red{box-shadow:0 3px 0 var(--rd)}.btn.sm.blue{box-shadow:0 3px 0 var(--bd2)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.btn svg{width:18px;height:18px}
+label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mu);margin:14px 0 6px;font-weight:900}
+input[type=text],input[type=password],input[type=url],input[type=datetime-local],select,textarea{width:100%;background:var(--in);border:2px solid var(--bd);border-radius:14px;padding:11px 13px;outline:0;font-weight:700}
+input:focus,select:focus,textarea:focus{border-color:var(--b)}
+textarea{min-height:150px;resize:vertical;font-family:inherit}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{min-width:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:900;background:var(--g);color:#fff}
+.chip.pin{background:#ce82ff}.chip.gr{background:var(--in);color:var(--mu)}
+.err{background:#ffdfe0;color:#c62828;border-radius:14px;padding:10px 14px;margin-top:14px;font-weight:800}
+html[data-theme=dark] .err{background:#4a2326;color:#ff9b9b}
+.ok{background:#d7ffb8;color:#2f7a00;border-radius:14px;padding:10px 14px;font-weight:800}
+html[data-theme=dark] .ok{background:#27401a;color:#b6f07a}
+/* login */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+#login .box{width:100%;max-width:420px;padding:26px}
+.logo{font-size:30px;color:var(--g);text-shadow:0 4px 0 var(--gd)}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0;margin-bottom:6px}
+.top .row{justify-content:space-between}
+/* posts */
+.post{display:flex;gap:12px;align-items:stretch;margin-top:12px;padding:12px}
+.post .th{width:120px;aspect-ratio:16/9;border-radius:12px;background:var(--in);object-fit:cover;flex:none;display:grid;place-items:center;color:var(--mu);font-size:11px;text-align:center}
+.post .in{flex:1;min-width:0}
+.post .t{font-size:17px;font-weight:900;overflow-wrap:anywhere}
+.post .s{font-size:13px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.post .acts{display:flex;flex-direction:column;gap:6px;justify-content:center}
+@media(max-width:560px){.post{flex-wrap:wrap}.post .th{width:100%}.post .acts{flex-direction:row;width:100%}}
+.dirty{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:2px solid var(--bd);padding:12px 16px}
+.dirty .row{max-width:860px;margin:0 auto;justify-content:space-between}
+/* modales */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:16px}
+.modal .box{width:100%;max-width:760px;margin:auto;padding:20px}
+#imgm{z-index:60}
+canvas{width:100%;height:auto;border-radius:16px;border:2px solid var(--bd);background:#ddd;display:block}
+.types{display:flex;flex-wrap:wrap;gap:8px}
+.types button{border:2px solid var(--bd);background:var(--card);border-radius:14px;padding:8px 12px;font-weight:900;cursor:pointer;display:flex;align-items:center;gap:8px}
+.types button i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.types button.on{border-color:var(--b);box-shadow:0 3px 0 var(--bd2)}
+.swatch{display:flex;gap:10px;align-items:center}
+input[type=color]{width:46px;height:40px;border:2px solid var(--bd);border-radius:12px;background:var(--in);padding:2px}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:90;max-width:90vw}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="login">
+ <div class="box">
+  <h1 class="logo">KumoCount</h1>
+  <h2 style="margin-top:6px;font-size:20px">Panel de administración</h2>
+  <p class="mu" style="margin:8px 0 0">Inicia sesión con tu token de GitHub. Debe tener permiso para editar el repositorio <b>choxypop/kumocount</b>.</p>
+  <label for="tok">Token de GitHub</label>
+  <input id="tok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_… o ghp_…">
+  <label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px;margin:12px 0 0"><input id="rem" type="checkbox" style="width:auto"> Recordar en este dispositivo</label>
+  <div id="lerr" class="err hide"></div>
+  <button id="go" class="btn" style="width:100%;margin-top:18px">Entrar</button>
+  <p class="mu" style="font-size:12px;margin:14px 0 0">El token solo se envía a la API de GitHub y no se guarda en ningún servidor. Sin marcar «Recordar», se borra al cerrar la pestaña.</p>
+ </div>
+</section>
+
+<!-- DASHBOARD -->
+<main id="dash" class="wrap hide">
+ <div class="top"><div class="row">
+  <div><h1 class="logo" style="font-size:24px">KumoCount <span style="font-size:14px;color:var(--mu);text-shadow:none">admin</span></h1><div id="who" class="mu" style="font-size:13px"></div></div>
+  <div class="row"><button id="reload" class="btn sm ghost" title="Recargar news.json"><i data-lucide="refresh-cw"></i></button><button id="out" class="btn sm ghost"><i data-lucide="log-out"></i>Salir</button></div>
+ </div></div>
+
+ <div class="box">
+  <div class="grid2">
+   <div><label style="margin-top:0" for="ver">Versión publicada de la app</label><input id="ver" type="text" placeholder="1.2.0"><div class="mu" style="font-size:12px;margin-top:4px">Si es mayor a la de la app instalada, esta mostrará «Tu versión está desactualizada» en los posts fijados de tipo actualización.</div></div>
+   <div style="display:flex;align-items:flex-end"><button id="new" class="btn" style="width:100%"><i data-lucide="plus"></i>Nuevo post</button></div>
+  </div>
+ </div>
+ <p class="mu" style="margin:14px 2px 0;font-size:13px">Orden de la app: primero los fijados y luego por fecha, de más nuevo a más viejo. La app muestra solo los 20 más recientes.</p>
+ <div id="list"></div>
+</main>
+
+<div id="bar" class="dirty hide"><div class="row"><span id="barmsg" style="font-weight:900">Tienes cambios sin publicar</span><div class="row"><button id="discard" class="btn sm ghost">Descartar</button><button id="save" class="btn"><i data-lucide="upload-cloud"></i>Publicar cambios</button></div></div></div>
+
+<!-- EDITOR DE POST -->
+<div id="pm" class="modal hide"><div class="box">
+ <div class="row" style="justify-content:space-between"><h2 id="pmt">Nuevo post</h2><button class="btn sm ghost" data-close="pm"><i data-lucide="x"></i></button></div>
+ <label for="f-title">Título</label><input id="f-title" type="text" maxlength="90">
+ <label for="f-sum">Resumen (se ve en la lista)</label><input id="f-sum" type="text" maxlength="180">
+ <label for="f-body">Contenido</label><textarea id="f-body" placeholder="Escribe el post. Las líneas en blanco separan párrafos. Usa • para listas."></textarea>
+ <div class="grid2">
+  <div><label for="f-type">Tipo</label><select id="f-type"></select></div>
+  <div><label for="f-badge">Etiqueta (badge)</label><input id="f-badge" type="text" maxlength="24"></div>
+  <div><label for="f-date">Fecha de publicación</label><input id="f-date" type="datetime-local"></div>
+  <div><label for="f-id">ID único</label><input id="f-id" type="text"></div>
+ </div>
+ <label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px"><input id="f-pin" type="checkbox" style="width:auto"> Fijar arriba</label>
+ <label>Imagen</label>
+ <div class="row" style="align-items:flex-start">
+  <div id="f-prev" class="post" style="margin:0;padding:0;border:0;flex:none"></div>
+  <div class="row"><button id="f-mk" class="btn blue sm"><i data-lucide="image-plus"></i>Crear imagen</button><button id="f-rm" class="btn sm ghost"><i data-lucide="trash-2"></i>Quitar</button></div>
+ </div>
+ <label for="f-img">…o pega la URL de una imagen</label><input id="f-img" type="url" placeholder="https://…">
+ <label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px"><input id="f-cta-on" type="checkbox" style="width:auto"> Botón de enlace</label>
+ <div id="cta" class="grid2 hide"><div><label style="margin-top:0" for="f-cl">Texto del botón</label><input id="f-cl" type="text" value="Visitar sitio"></div><div><label style="margin-top:0" for="f-cu">URL</label><input id="f-cu" type="url" value="https://kumocount.choxypop.com/"></div></div>
+ <div id="perr" class="err hide"></div>
+ <div class="row" style="margin-top:20px;justify-content:flex-end"><button class="btn ghost" data-close="pm">Cancelar</button><button id="pok" class="btn">Aceptar</button></div>
+</div></div>
+
+<!-- CREADOR DE IMAGEN -->
+<div id="imgm" class="modal hide"><div class="box">
+ <div class="row" style="justify-content:space-between"><h2>Crear imagen</h2><button class="btn sm ghost" data-close="imgm"><i data-lucide="x"></i></button></div>
+ <canvas id="cv" width="1280" height="720"></canvas>
+ <label>Tipo de imagen</label><div id="types" class="types"></div>
+ <div class="grid2">
+  <div><label for="i-title">Título</label><input id="i-title" type="text" maxlength="60"></div>
+  <div><label for="i-sub">Subtítulo</label><input id="i-sub" type="text" maxlength="80"></div>
+  <div><label for="i-ver">Versión o texto de etiqueta</label><input id="i-ver" type="text" maxlength="16" placeholder="v1.2.0"></div>
+  <div><label for="i-icon">Icono</label><select id="i-icon"></select></div>
+  <div><label for="i-bg">Fondo</label><select id="i-bg"><option value="dots">Puntos</option><option value="rings">Círculos</option><option value="stripes">Rayas</option><option value="plain">Liso</option></select></div>
+  <div><label for="i-lay">Disposición</label><select id="i-lay"><option value="left">Icono a la izquierda</option><option value="center">Todo centrado</option><option value="right">Icono a la derecha</option></select></div>
+ </div>
+ <label>Colores</label>
+ <div class="row">
+  <div class="swatch"><input id="i-c1" type="color"><span class="mu">Principal</span></div>
+  <div class="swatch"><input id="i-c2" type="color"><span class="mu">Degradado</span></div>
+  <div class="swatch"><input id="i-c3" type="color"><span class="mu">Icono</span></div>
+  <button id="i-reset" class="btn sm ghost">Restablecer colores</button>
+ </div>
+ <label style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px"><input id="i-brand" type="checkbox" checked style="width:auto"> Mostrar marca «KumoCount»</label>
+ <div class="row" style="margin-top:20px;justify-content:flex-end"><button id="i-dl" class="btn ghost"><i data-lucide="download"></i>Descargar PNG</button><button id="i-ok" class="btn"><i data-lucide="check"></i>Aplicar al post</button></div>
+</div></div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+'use strict';
+const OWNER='choxypop', REPO='kumocount', API='https://api.github.com', NEWS_PATH='news.json';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const icons=()=>{try{window.lucide&&lucide.createIcons()}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token='', branch='main', sha='', data={version:'',updatedAt:'',posts:[]}, orig='', pending={}; // pending: nombre de archivo -> Blob PNG
+const store=()=>$('#rem').checked?localStorage:sessionStorage;
+function toast(m,bad){const t=$('#toast');t.innerHTML=`<div class="${bad?'err':'ok'}" style="margin:0;box-shadow:0 4px 12px rgba(0,0,0,.25)">${esc(m)}</div>`;clearTimeout(toast.t);toast.t=setTimeout(()=>t.innerHTML='',3500)}
+
+/* ---------- GitHub ---------- */
+async function gh(path,opt={}){
+  const r=await fetch(API+path,{...opt,cache:'no-store',headers:{Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',Authorization:'Bearer '+token,...(opt.body?{'Content-Type':'application/json'}:{})}});
+  let j=null;try{j=await r.json()}catch(e){}
+  return{r,j};
+}
+const b64enc=s=>{const b=new TextEncoder().encode(s);let x='';for(let i=0;i<b.length;i+=0x8000)x+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(x)};
+const b64dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const blob64=b=>new Promise(res=>{const f=new FileReader();f.onload=()=>res(f.result.split(',')[1]);f.readAsDataURL(b)});
+
+// Válido solo si GitHub responde 200 y el token puede escribir en el repo
+async function verify(t){
+  token=t;
+  let res;try{res=await gh(`/repos/${OWNER}/${REPO}`)}catch(e){return{ok:false,msg:'No se pudo conectar con GitHub. Revisa tu conexión.'}}
+  const{r,j}=res;
+  if(r.status===401)return{ok:false,msg:'Token inválido o vencido.'};
+  if(r.status===404||r.status===403)return{ok:false,msg:'El token no tiene acceso al repositorio choxypop/kumocount.'};
+  if(!r.ok)return{ok:false,msg:'GitHub respondió '+r.status+'.'};
+  const p=j.permissions||{};
+  if(!(p.push||p.admin||p.maintain))return{ok:false,msg:'El token no puede editar el repositorio (falta permiso de escritura en «Contents»).'};
+  branch=j.default_branch||'main';
+  return{ok:true};
+}
+async function loadNews(){
+  const{r,j}=await gh(`/repos/${OWNER}/${REPO}/contents/${NEWS_PATH}?ref=${encodeURIComponent(branch)}`);
+  if(r.status===404){sha='';data={version:'',updatedAt:'',posts:[]}}
+  else if(!r.ok)throw new Error('No se pudo leer news.json ('+r.status+')');
+  else{sha=j.sha;
+    let txt;
+    if(j.content)txt=b64dec(j.content);
+    else{const raw=await fetch(j.download_url,{cache:'no-store'});txt=await raw.text()}
+    data=JSON.parse(txt);data.posts=Array.isArray(data.posts)?data.posts:[]}
+  orig=JSON.stringify(data);pending={};
+  render();
+}
+
+/* ---------- Login ---------- */
+async function login(t,silent){
+  $('#lerr').classList.add('hide');$('#go').disabled=true;$('#go').textContent='Verificando…';
+  const v=await verify(t.trim());
+  if(!v.ok){$('#go').disabled=false;$('#go').textContent='Entrar';token='';
+    if(!silent){$('#lerr').textContent=v.msg;$('#lerr').classList.remove('hide')}
+    try{localStorage.removeItem('kc_admin_tok');sessionStorage.removeItem('kc_admin_tok')}catch(e){}
+    return}
+  try{store().setItem('kc_admin_tok',token)}catch(e){}
+  try{await loadNews()}catch(e){$('#go').disabled=false;$('#go').textContent='Entrar';$('#lerr').textContent=e.message;$('#lerr').classList.remove('hide');return}
+  $('#login').classList.add('hide');$('#dash').classList.remove('hide');$('#go').disabled=false;$('#go').textContent='Entrar';
+  gh('/user').then(({j})=>{$('#who').textContent=j&&j.login?`Sesión: @${j.login} · ${OWNER}/${REPO} (${branch})`:`${OWNER}/${REPO} (${branch})`});
+  icons();
+}
+$('#go').onclick=()=>{const t=$('#tok').value;if(t.trim())login(t)};
+$('#tok').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+$('#out').onclick=()=>{if(dirty()&&!confirm('Tienes cambios sin publicar. ¿Salir igual?'))return;try{localStorage.removeItem('kc_admin_tok');sessionStorage.removeItem('kc_admin_tok')}catch(e){}token='';location.reload()};
+$('#reload').onclick=async()=>{if(dirty()&&!confirm('Se perderán los cambios sin publicar. ¿Recargar?'))return;try{await loadNews();toast('news.json recargado')}catch(e){toast(e.message,1)}};
+(()=>{let t='';try{t=localStorage.getItem('kc_admin_tok')||sessionStorage.getItem('kc_admin_tok')||''}catch(e){}if(t){$('#rem').checked=!!localStorage.getItem('kc_admin_tok');login(t,true)}})();
+addEventListener('beforeunload',e=>{if(token&&dirty()){e.preventDefault();e.returnValue=''}});
+
+/* ---------- Lista de posts ---------- */
+const dirty=()=>JSON.stringify(data)!==orig||Object.keys(pending).length>0;
+const sorted=()=>[...data.posts].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0)||new Date(b.publishedAt)-new Date(a.publishedAt));
+const fdate=s=>{const d=new Date(s);return isNaN(d)?'sin fecha':d.toLocaleString('es',{dateStyle:'medium',timeStyle:'short'})};
+let blobUrls={};
+const imgSrc=u=>{if(!u)return'';const n=u.split('/').pop();return pending[n]?(blobUrls[n]||(blobUrls[n]=URL.createObjectURL(pending[n]))):u};
+function render(){
+  $('#ver').value=data.version||'';
+  const l=sorted();
+  $('#list').innerHTML=l.map((p,i)=>`<div class="box post" data-id="${esc(p.id)}">
+    ${p.image?`<img class="th" src="${esc(imgSrc(p.image))}" alt="" onerror="this.outerHTML='<div class=th>Imagen no disponible</div>'">`:'<div class="th">Sin imagen</div>'}
+    <div class="in"><div class="row" style="gap:6px;margin-bottom:4px">${p.pinned?'<span class="chip pin">Fijado</span>':''}${p.badge?`<span class="chip">${esc(p.badge)}</span>`:''}<span class="chip gr">${esc(p.type||'')}</span></div>
+     <div class="t">${esc(p.title)}</div><div class="s mu">${esc(p.summary||'')}</div><div class="mu" style="font-size:12px;margin-top:4px">${fdate(p.publishedAt)}</div></div>
+    <div class="acts"><button class="btn sm ghost" data-a="up" ${i===0||!!l[i-1].pinned!==!!p.pinned?'disabled':''} title="Subir"><i data-lucide="arrow-up"></i></button>
+     <button class="btn sm ghost" data-a="dn" ${i===l.length-1||!!l[i+1].pinned!==!!p.pinned?'disabled':''} title="Bajar"><i data-lucide="arrow-down"></i></button>
+     <button class="btn sm blue" data-a="ed" title="Editar"><i data-lucide="pencil"></i></button>
+     <button class="btn sm red" data-a="del" title="Eliminar"><i data-lucide="trash-2"></i></button></div></div>`).join('')||'<p class="mu" style="text-align:center;padding:30px">Todavía no hay posts. Crea el primero.</p>';
+  $('#bar').classList.toggle('hide',!dirty());
+  $('#barmsg').textContent=Object.keys(pending).length?`Cambios sin publicar (${Object.keys(pending).length} imagen/es nueva/s)`:'Tienes cambios sin publicar';
+  icons();
+}
+$('#ver').oninput=e=>{data.version=e.target.value.trim();$('#bar').classList.toggle('hide',!dirty())};
+$('#list').onclick=e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const id=b.closest('[data-id]').dataset.id, l=sorted(), i=l.findIndex(p=>p.id===id), p=l[i];
+  if(b.dataset.a==='ed')openPost(p);
+  if(b.dataset.a==='del'){if(confirm(`¿Eliminar «${p.title}»? Se publicará al pulsar «Publicar cambios».`)){data.posts=data.posts.filter(x=>x.id!==id);render()}}
+  if(b.dataset.a==='up'||b.dataset.a==='dn'){
+    const q=l[i+(b.dataset.a==='up'?-1:1)];if(!q)return;
+    // el orden lo define la fecha: se intercambian las fechas entre los dos posts
+    const up=b.dataset.a==='up',pa=p.publishedAt;p.publishedAt=q.publishedAt;q.publishedAt=pa;
+    if(+new Date(p.publishedAt)===+new Date(q.publishedAt))p.publishedAt=isoLocal(new Date(+new Date(q.publishedAt)+(up?60e3:-60e3)));
+    render();
+  }
+};
+
+/* ---------- Editor de post ---------- */
+const TYPES=[
+ {id:'update',name:'Actualización',post:'update',c1:'#58cc02',c2:'#7be31a',c3:'#46a302',icon:'rocket',sub:'Ya está disponible'},
+ {id:'bugfix',name:'Arreglo de bugs',post:'update',c1:'#1cb0f6',c2:'#4dc6ff',c3:'#1899d6',icon:'wrench',sub:'Corregimos errores'},
+ {id:'patch',name:'Parche',post:'update',c1:'#14b8a6',c2:'#3fd8c6',c3:'#0e8c7f',icon:'shield',sub:'Mejoras de estabilidad'},
+ {id:'notice',name:'Aviso',post:'notice',c1:'#ff9600',c2:'#ffb84d',c3:'#d97f00',icon:'megaphone',sub:'Queremos contarte algo'},
+ {id:'alert',name:'Importante',post:'notice',c1:'#ff4b4b',c2:'#ff7a7a',c3:'#ea2b2b',icon:'alert',sub:'Lee esto con atención'},
+ {id:'newapp',name:'Nueva app',post:'update',c1:'#ce82ff',c2:'#e0aaff',c3:'#a560d8',icon:'sparkles',sub:'Un nuevo proyecto de ChoxyPop Team'},
+ {id:'launch',name:'Lanzamiento',post:'update',c1:'#ff6fae',c2:'#ff9ac7',c3:'#e04d90',icon:'gift',sub:'¡Ya llegó!'},
+ {id:'feature',name:'Nueva función',post:'update',c1:'#3d7dff',c2:'#7aa6ff',c3:'#2a5fd6',icon:'zap',sub:'Algo nuevo para ti'},
+ {id:'news',name:'Novedad',post:'update',c1:'#ffc800',c2:'#ffdc54',c3:'#d9a900',icon:'bell',sub:'Mira lo que hay de nuevo'},
+ {id:'soon',name:'Próximamente',post:'notice',c1:'#6c63ff',c2:'#958eff',c3:'#4e46d6',icon:'clock',sub:'Muy pronto'},
+ {id:'thanks',name:'Agradecimiento',post:'notice',c1:'#ff6b81',c2:'#ff94a4',c3:'#e04a61',icon:'heart',sub:'¡Gracias por acompañarnos!'},
+ {id:'cloud',name:'Respaldo y nube',post:'update',c1:'#35a7ff',c2:'#7cc7ff',c3:'#1c82d6',icon:'cloud',sub:'Tus datos, a salvo'},
+ {id:'info',name:'Información',post:'notice',c1:'#5b8def',c2:'#8fb2ff',c3:'#3a67c9',icon:'info',sub:''}
+];
+const ICONS={
+ rocket:['M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z','m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z','M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0','M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5'],
+ wrench:['M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z'],
+ shield:['M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z','m9 12 2 2 4-4'],
+ megaphone:['m3 11 18-5v12L3 14v-3z','M11.6 16.8a3 3 0 1 1-5.8-1.6'],
+ alert:['m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3','M12 9v4','M12 17h.01'],
+ sparkles:['M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z','M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z','M5 3l.6 1.4L7 5l-1.4.6L5 7l-.6-1.4L3 5l1.4-.6z'],
+ gift:['M20 12v10H4V12','M2 7h20v5H2z','M12 22V7','M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z','M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z'],
+ zap:['M13 2 3 14h9l-1 8 10-12h-9z'],
+ bell:['M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9','M10.3 21a1.94 1.94 0 0 0 3.4 0'],
+ clock:['M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z','M12 6v6l4 2'],
+ heart:['M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z'],
+ cloud:['M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z'],
+ info:['M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z','M12 16v-4','M12 8h.01'],
+ bug:['m8 2 1.88 1.88','M14.12 3.88 16 2','M9 7.13v-1a3.003 3.003 0 1 1 6 0v1','M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6','M12 20v-9','M6.53 9C4.6 8.8 3 7.1 3 5','M6 13H2','M3 21c0-2.1 1.7-3.9 3.8-4','M20.97 5c0 2.1-1.6 3.8-3.5 4','M22 13h-4','M17.2 17c2.1.1 3.8 1.9 3.8 4'],
+ star:['M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z'],
+ phone:['M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z','M12 18h.01'],
+ none:[]
+};
+const ICON_NAMES={rocket:'Cohete',wrench:'Llave inglesa',shield:'Escudo',megaphone:'Megáfono',alert:'Advertencia',sparkles:'Destellos',gift:'Regalo',zap:'Rayo',bell:'Campana',clock:'Reloj',heart:'Corazón',cloud:'Nube',info:'Información',bug:'Bug',star:'Estrella',phone:'Teléfono',none:'Sin icono'};
+$('#f-type').innerHTML='<option value="update">update (actualización)</option><option value="notice">notice (aviso)</option>';
+$('#i-icon').innerHTML=Object.keys(ICON_NAMES).map(k=>`<option value="${k}">${ICON_NAMES[k]}</option>`).join('');
+
+let editing=null, form={}; // form.image = URL actual; form.imgName si es nueva
+const slug=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50)||'post';
+function isoLocal(d){const p=n=>String(n).padStart(2,'0'),o=-d.getTimezoneOffset(),s=o>=0?'+':'-';return`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}${s}${p(Math.floor(Math.abs(o)/60))}:${p(Math.abs(o)%60)}`}
+const toInput=s=>{const d=new Date(s);return isNaN(d)?'':isoLocal(d).slice(0,16)};
+const open=id=>{$('#'+id).classList.remove('hide');icons()}, close=id=>$('#'+id).classList.add('hide');
+$$('[data-close]').forEach(b=>b.onclick=()=>close(b.dataset.close));
+
+function openPost(p){
+  editing=p||null;
+  const d=p||{id:'',type:'update',badge:'Actualización',title:'',summary:'',body:'',image:null,publishedAt:isoLocal(new Date()),pinned:false,cta:{label:'Visitar sitio',url:'https://kumocount.choxypop.com/'}};
+  $('#pmt').textContent=p?'Editar post':'Nuevo post';
+  $('#f-title').value=d.title;$('#f-sum').value=d.summary||'';$('#f-body').value=d.body||'';
+  $('#f-type').value=d.type||'update';$('#f-badge').value=d.badge||'';$('#f-date').value=toInput(d.publishedAt);
+  $('#f-id').value=d.id;$('#f-id').dataset.auto=p?'':'1';$('#f-pin').checked=!!d.pinned;
+  form={image:d.image||null};$('#f-img').value=d.image&&!pending[d.image.split('/').pop()]?d.image:'';
+  $('#f-cta-on').checked=!!d.cta;$('#cta').classList.toggle('hide',!d.cta);
+  $('#f-cl').value=d.cta?d.cta.label:'Visitar sitio';$('#f-cu').value=d.cta?d.cta.url:'https://kumocount.choxypop.com/';
+  $('#perr').classList.add('hide');prevImg();open('pm');
+}
+function prevImg(){$('#f-prev').innerHTML=form.image?`<img class="th" style="width:200px" src="${esc(imgSrc(form.image))}" alt="" onerror="this.outerHTML='<div class=th style=width:200px>No se pudo cargar</div>'">`:'<div class="th" style="width:200px">Sin imagen</div>'}
+$('#new').onclick=()=>openPost(null);
+$('#f-title').oninput=()=>{if($('#f-id').dataset.auto)$('#f-id').value=slug($('#f-title').value)};
+$('#f-id').oninput=()=>$('#f-id').dataset.auto='';
+$('#f-cta-on').onchange=e=>$('#cta').classList.toggle('hide',!e.target.checked);
+$('#f-img').oninput=e=>{form.image=e.target.value.trim()||null;prevImg()};
+$('#f-rm').onclick=()=>{form.image=null;$('#f-img').value='';prevImg()};
+$('#f-type').onchange=()=>{};
+$('#pok').onclick=()=>{
+  const err=m=>{$('#perr').textContent=m;$('#perr').classList.remove('hide')};
+  const title=$('#f-title').value.trim(), id=slug($('#f-id').value||title);
+  if(!title)return err('Escribe un título.');
+  if(!$('#f-body').value.trim()&&!$('#f-sum').value.trim())return err('Escribe un resumen o el contenido.');
+  if(data.posts.some(x=>x.id===id&&x!==editing))return err('Ya existe un post con ese ID. Cámbialo.');
+  const dt=new Date($('#f-date').value);
+  const post={id,type:$('#f-type').value,badge:$('#f-badge').value.trim(),title,summary:$('#f-sum').value.trim(),body:$('#f-body').value.replace(/\r/g,'').trim(),image:form.image||null,publishedAt:isNaN(dt)?isoLocal(new Date()):isoLocal(dt),pinned:$('#f-pin').checked};
+  if($('#f-cta-on').checked){const u=$('#f-cu').value.trim();if(!/^https?:\/\//i.test(u))return err('La URL del botón debe empezar con http:// o https://');post.cta={label:$('#f-cl').value.trim()||'Abrir',url:u}}
+  if(editing){const i=data.posts.indexOf(editing);data.posts[i]=post}else data.posts.push(post);
+  close('pm');render();
+};
+
+/* ---------- Creador de imagen ---------- */
+const cv=$('#cv'), cx=cv.getContext('2d'), W=1280, H=720;
+let im={type:'update',c1:'',c2:'',c3:''};
+$('#types').innerHTML=TYPES.map(t=>`<button data-t="${t.id}"><i style="background:${t.c1}"></i>${t.name}</button>`).join('');
+function setType(id,keepText){
+  const t=TYPES.find(x=>x.id===id);im.type=id;
+  im.c1=t.c1;im.c2=t.c2;im.c3=t.c3;$('#i-c1').value=t.c1;$('#i-c2').value=t.c2;$('#i-c3').value=t.c3;$('#i-icon').value=t.icon;
+  if(!keepText||!$('#i-sub').value)$('#i-sub').value=t.sub;
+  $$('#types button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));draw();
+}
+$('#types').onclick=e=>{const b=e.target.closest('[data-t]');if(b){const t=TYPES.find(x=>x.id===b.dataset.t);if(!$('#f-badge').value||TYPES.some(x=>x.name===$('#f-badge').value))$('#f-badge').value=t.name;$('#f-type').value=t.post;setType(b.dataset.t,false)}};
+['i-title','i-sub','i-ver','i-icon','i-bg','i-lay','i-brand'].forEach(i=>$('#'+i).addEventListener('input',draw));
+['c1','c2','c3'].forEach(k=>$('#i-'+k).oninput=e=>{im[k]=e.target.value;draw()});
+$('#i-reset').onclick=()=>setType(im.type,true);
+$('#f-mk').onclick=()=>{
+  const v=($('#f-title').value.match(/\b\d+\.\d+(\.\d+)?\b/)||[])[0];
+  $('#i-title').value=$('#f-title').value.slice(0,60);$('#i-ver').value=v?'v'+v:($('#i-ver').value||'');
+  const guess=TYPES.find(t=>t.name===$('#f-badge').value)||TYPES.find(t=>t.post===$('#f-type').value)||TYPES[0];
+  open('imgm');(document.fonts?document.fonts.load('900 60px Nunito'):Promise.resolve()).catch(()=>{}).then(()=>setType(guess.id,false));
+};
+function wrap(txt,font,max){cx.font=font;const words=txt.split(/\s+/).filter(Boolean),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(cx.measureText(t).width>max&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines}
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)}
+const shade=(hex,a)=>{const n=parseInt(hex.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(v+(a<0?v:255-v)*a)));return`rgb(${f(n>>16)},${f((n>>8)&255)},${f(n&255)})`};
+function draw(){
+  const F='Nunito,system-ui,sans-serif', bgs=$('#i-bg').value, lay=$('#i-lay').value, ic=$('#i-icon').value;
+  cx.clearRect(0,0,W,H);
+  const g=cx.createLinearGradient(0,0,W,H);g.addColorStop(0,im.c1);g.addColorStop(1,im.c2);cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  cx.save();cx.fillStyle='rgba(255,255,255,.14)';cx.strokeStyle='rgba(255,255,255,.14)';
+  if(bgs==='dots'){for(let y=30;y<H+40;y+=60)for(let x=((y/60)%2)*30;x<W+40;x+=60){cx.beginPath();cx.arc(x,y,7,0,7);cx.fill()}}
+  if(bgs==='rings'){cx.lineWidth=26;[[1120,120,230],[160,640,200],[640,760,260]].forEach(([x,y,r])=>{cx.beginPath();cx.arc(x,y,r,0,7);cx.stroke()});cx.beginPath();cx.arc(1180,640,70,0,7);cx.fill();cx.beginPath();cx.arc(90,90,50,0,7);cx.fill()}
+  if(bgs==='stripes'){cx.lineWidth=46;for(let x=-H;x<W+H;x+=130){cx.beginPath();cx.moveTo(x,H);cx.lineTo(x+H,0);cx.stroke()}}
+  cx.restore();
+  const paths=ICONS[ic]||[], hasIcon=ic!=='none'&&paths.length;
+  const S=lay==='center'?190:300, tileY=(H-S)/2-10;
+  let tx=130,textX=hasIcon?(lay==='left'?520:100):100,textW=hasIcon?(lay==='left'?660:W-600):W-200;
+  if(lay==='right'&&hasIcon){tx=W-130-S;textX=100;textW=W-130-S-100-50}
+  if(lay==='center'){textX=100;textW=W-200}
+  let ty=tileY;
+  // texto
+  const title=$('#i-title').value.trim()||'Título del post', sub=$('#i-sub').value.trim(), ver=$('#i-ver').value.trim();
+  let fs=96,lines;for(;fs>=44;fs-=4){lines=wrap(title,`900 ${fs}px ${F}`,textW);if(lines.length<=(lay==='center'?2:3)&&lines.every(l=>cx.measureText(l).width<=textW))break}
+  const lh=fs*1.08, subLines=sub?wrap(sub,`800 36px ${F}`,textW).slice(0,2):[], chipH=ver?64:0;
+  const blockH=chipH+(ver?22:0)+lines.length*lh+(sub?18+subLines.length*46:0);
+  const cxC=lay==='center';
+  let tileTop=cxC&&hasIcon?40:0;
+  let y0=cxC&&hasIcon?tileTop+S+36:(H-blockH)/2-8;
+  const al=cxC?'center':'left', ax=cxC?W/2:textX;
+  cx.textBaseline='alphabetic';cx.textAlign=al;
+  let y=y0;
+  if(ver){cx.font=`900 34px ${F}`;const w=cx.measureText(ver).width+54,x=cxC?ax-w/2:ax;
+    cx.fillStyle=shade(im.c3,0);rr(x,y+5,w,chipH,32);cx.fill();cx.fillStyle='#fff';rr(x,y,w,chipH,32);cx.fill();
+    cx.fillStyle=im.c3;cx.textAlign='left';cx.fillText(ver,x+27,y+43);cx.textAlign=al;y+=chipH+22}
+  cx.font=`900 ${fs}px ${F}`;
+  lines.forEach((l,i)=>{const by=y+fs*.9+i*lh;cx.fillStyle=shade(im.c3,0);cx.fillText(l,ax,by+7);cx.fillStyle='#fff';cx.fillText(l,ax,by)});
+  y+=lines.length*lh;
+  if(sub){cx.font=`800 36px ${F}`;cx.fillStyle='rgba(255,255,255,.92)';subLines.forEach((l,i)=>cx.fillText(l,ax,y+18+36+i*46))}
+  // ficha con icono
+  if(hasIcon){
+    const ix=cxC?(W-S)/2:tx, iy=cxC?tileTop:ty;
+    cx.fillStyle=shade(im.c3,0);rr(ix,iy+14,S,S,70);cx.fill();
+    cx.fillStyle='#fff';rr(ix,iy,S,S,70);cx.fill();
+    cx.save();cx.translate(ix+S/2,iy+S/2);cx.scale(S*.56/24,S*.56/24);cx.translate(-12,-12);
+    cx.strokeStyle=im.c1;cx.fillStyle=im.c1;cx.lineWidth=2.1;cx.lineCap='round';cx.lineJoin='round';
+    paths.forEach(d=>{try{cx.stroke(new Path2D(d))}catch(e){}});cx.restore();
+  }
+  if($('#i-brand').checked){cx.textAlign='right';cx.font=`900 34px ${F}`;cx.fillStyle='rgba(0,0,0,.22)';cx.fillText('KumoCount',W-48,H-38+3);cx.fillStyle='rgba(255,255,255,.95)';cx.fillText('KumoCount',W-48,H-38)}
+}
+const png=()=>new Promise(r=>cv.toBlob(r,'image/png'));
+$('#i-dl').onclick=async()=>{const a=document.createElement('a');a.href=URL.createObjectURL(await png());a.download='post-'+(slug($('#i-title').value)||'imagen')+'.png';a.click()};
+$('#i-ok').onclick=async()=>{
+  const b=await png(), base=slug($('#f-id').value||$('#f-title').value||'post');
+  const name=`news-${base}-${Date.now().toString(36)}.png`;
+  pending[name]=b;
+  form.image=`https://raw.githubusercontent.com/${OWNER}/${REPO}/${branch}/img/${name}`;
+  $('#f-img').value='';prevImg();close('imgm');toast('Imagen lista: se subirá al publicar los cambios');
+};
+
+/* ---------- Publicar ---------- */
+$('#discard').onclick=()=>{if(confirm('¿Descartar todos los cambios sin publicar?')){data=JSON.parse(orig);pending={};render()}};
+$('#save').onclick=async()=>{
+  const btn=$('#save');btn.disabled=true;
+  try{
+    // solo se suben las imágenes que siguen usándose
+    const used=new Set(data.posts.map(p=>(p.image||'').split('/').pop()));
+    for(const [name,b] of Object.entries(pending)){
+      if(!used.has(name))continue;
+      btn.textContent='Subiendo imagen…';
+      const{r,j}=await gh(`/repos/${OWNER}/${REPO}/contents/img/${name}`,{method:'PUT',body:JSON.stringify({message:`Admin: imagen ${name}`,content:await blob64(b),branch})});
+      if(!r.ok)throw new Error('No se pudo subir la imagen ('+r.status+'): '+((j&&j.message)||''));
+    }
+    btn.textContent='Publicando…';
+    data.updatedAt=isoLocal(new Date());
+    const out=JSON.stringify(data,null,2)+'\n';
+    const body={message:'Admin: actualizar news.json',content:b64enc(out),branch};if(sha)body.sha=sha;
+    const{r,j}=await gh(`/repos/${OWNER}/${REPO}/contents/${NEWS_PATH}`,{method:'PUT',body:JSON.stringify(body)});
+    if(r.status===409||r.status===422)throw new Error('news.json cambió en GitHub mientras editabas. Pulsa recargar (se perderán estos cambios) y repite.');
+    if(!r.ok)throw new Error('No se pudo publicar ('+r.status+'): '+((j&&j.message)||''));
+    sha=j.content.sha;orig=JSON.stringify(data);pending={};blobUrls={};render();toast('¡Publicado! La app lo verá en unos minutos.');
+  }catch(e){toast(e.message,1)}
+  btn.disabled=false;btn.innerHTML='<i data-lucide="upload-cloud"></i>Publicar cambios';icons();
+};
+icons();
+</script>
+</body>
+</html>

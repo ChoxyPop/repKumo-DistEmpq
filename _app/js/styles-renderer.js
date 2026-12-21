@@ -28,7 +28,7 @@ function circle(c) {
   const ring = c.style === 'ring';
   const border = c.border !== false;
   const span = (cls, color) => `<span class="${cls}" style="color:${color};--o:${edge(color)};${border?'':'text-shadow:0 2px 4px #0006'}"></span>`;
-  return `<div class="circle ${ring?'ring':''}">
+  return `<div class="circle ${ring?'ring':''} ${c.flip?'flip':''} ${c.hideUnit?'nolbl':''}">
   ${ring?`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="${c.bar}" stroke-opacity=".22" stroke-width="7"/><circle class="arc ${c.mode==='up'?'spin':''}" cx="50" cy="50" r="45" fill="none" stroke="${c.bar}" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="${c.mode==='up'?'28 72':'100'}"/></svg>`:''}
   <div class="face" style="background-color:${c.bg};${c.img?`background-image:url(${c.img});`:''}">
     ${c.style==='liquid'||c.style==='bubbles'?`<div class="liq" style="top:100%;opacity:${c.img?.8:1}">${wave(c.bar)}${wave(c.bar)}${c.style==='bubbles'?BUBBLES:''}</div>`:''}

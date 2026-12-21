@@ -1,9 +1,11 @@
 // Copia de seguridad en Google Drive (basada en tu borrador). Guarda "backup.kumocount" en la carpeta oculta de la app.
-const GOOGLE_CLIENT_ID = '268289932473-bj6gq1nn5r2b7bfgo3acklqjmnkppd9c.apps.googleusercontent.com';
+const GOOGLE_CLIENT_ID = '268289932473-6kjtqo37po8r0uelit7lo6ffhf4lcdd0.apps.googleusercontent.com';
 const GOOGLE_SCOPES = 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email';
 const BACKUP_FILENAME = 'backup.kumocount';
-let accessToken = null, autoTimer, cola = { autoSync:null, borrar:false };
+let accessToken = null, tokenExp = 0, autoTimer, cola = { autoSync:null, borrar:false };
 window.syncLock = false; // evita que al descargar de Drive se vuelva a "registrar un cambio"
+// Descripción completa de un error para la consola de desarrollador
+const descr = e => { try { return (e && (e.name || e.constructor?.name) || 'Error') + ': ' + (e?.message || e?.error || e?.type || String(e)) + (e?.code !== undefined ? ' · code=' + e.code : '') + ' · ' + JSON.stringify(e, Object.getOwnPropertyNames(Object(e))).slice(0, 400); } catch { return String(e); } };
 const gSession = () => load('gsession', null);
 const gPrefs = () => load('gprefs', { autoSync:true, lastSync:null });
 
@@ -56,7 +58,8 @@ async function buscarBackup() {
   if (kcBridge.isEmbedded) { const r = await kcBridge.send('google_drive_get', { filename:BACKUP_FILENAME }); window._remote = r.backupObj; return r.exists ? { id:'native' } : null; }
   const q = encodeURIComponent(`name='${BACKUP_FILENAME}' and trashed=false`);
   const res = await fetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,name,modifiedTime,size)`, { headers:auth() });
-  if (!res.ok) throw new Error('Error consultando Google Drive (' + res.status + ')');
+  if (res.status === 401 && !kcBridge.isEmbedded) { accessToken = null; window.onGoogleExpired?.(); throw new Error('La sesión de Google venció. Vuelve a conectarte.'); }
+  if (!res.ok) { derr('google', 'buscar backup → HTTP ' + res.status + ' ' + (await res.text()).slice(0, 200)); throw new Error('Error consultando Google Drive (' + res.status + ')'); }
   return (await res.json()).files?.[0] || null;
 }
 async function descargarBackup(id) {
@@ -71,11 +74,11 @@ async function subirBackup(obj, id = null) {
   form.append('metadata', new Blob([JSON.stringify(id ? { name:BACKUP_FILENAME } : { name:BACKUP_FILENAME, parents:['appDataFolder'] })], { type:'application/json' }));
   form.append('file', await comprimir(obj));
   const res = await fetch(`https://www.googleapis.com/upload/drive/v3/files${id ? '/' + id : ''}?uploadType=multipart`, { method:id ? 'PATCH' : 'POST', headers:auth(), body:form });
-  if (!res.ok) throw new Error('Error subiendo backup.kumocount a Drive.');
+  if (!res.ok) { derr('google', 'subir backup → HTTP ' + res.status + ' ' + (await res.text()).slice(0, 200)); throw new Error('Error subiendo backup.kumocount a Drive.'); }
 }
 async function eliminarBackup() {
   if (kcBridge.isEmbedded) { await kcBridge.send('google_drive_delete', { filename:BACKUP_FILENAME }); return toast('Copia de Drive eliminada'); }
-  if (!accessToken) await pedirToken(true);
+  if (!tokenVigente()) await pedirToken(true);
   const f = await buscarBackup();
   if (!f) return toast('No había copia en Drive para borrar');
   const res = await fetch(`https://www.googleapis.com/drive/v3/files/${f.id}`, { method:'DELETE', headers:auth() });
@@ -90,8 +93,10 @@ function marcarSync(t) {
 }
 async function sincronizar(auto = false) {
   try {
-    if (!accessToken && !kcBridge.isEmbedded) { if (auto) return; await pedirToken(true); }
+    if (!kcBridge.isEmbedded && !tokenVigente()) { if (auto) return window.onGoogleExpired?.(); await pedirToken(true); }
+    dlog('google', 'sincronizar(' + (auto ? 'auto' : 'manual') + ')');
     const remoto = await buscarBackup(), local = estadoLocal();
+    dlog('google', 'copia en Drive: ' + (remoto ? 'existe' : 'no existe') + ' · eventos locales=' + local.items.length);
     if (!remoto) { await subirBackup(local); marcarSync(Date.now()); return auto || toast('Primera copia subida a Google Drive'); }
     const datos = await descargarBackup(remoto.id), tl = local.updatedAt || 0, tr = datos.updatedAt || 0;
     if (tl === tr) { marcarSync(Date.now()); return auto || toast('Todo está al día'); }
@@ -101,7 +106,7 @@ async function sincronizar(auto = false) {
     const usarNube = await ask(`Hay una copia más reciente en Google Drive (${new Date(tr).toLocaleString()}) que la de este dispositivo (${new Date(tl).toLocaleString()}).`, 'Usar la de Drive', 'Mantener la mía y sobrescribir Drive');
     if (usarNube) aplicarRemoto(datos); else await subirBackup(local, remoto.id);
     marcarSync(Date.now());
-  } catch (e) { if (!auto) toast('No se pudo sincronizar: ' + e.message); }
+  } catch (e) { derr('google', 'sincronizar(' + (auto ? 'auto' : 'manual') + ') falló → ' + descr(e)); if (!auto) toast('No se pudo sincronizar: ' + e.message); }
 }
 
 // --- Sesión ---
@@ -109,13 +114,23 @@ let nativeUser = null;
 // En la app de Android (Capacitor) se usa el plugin nativo, sin ventana emergente
 const nativeAuth = () => window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.GoogleAuth : null;
 
+// Versión web: el token dura ~1 hora. Se guarda solo en esta pestaña (sessionStorage) para sobrevivir a una recarga
+function guardarToken(t, seg) {
+  accessToken = t; tokenExp = Date.now() + ((+seg || 3600) - 60) * 1000;
+  try { sessionStorage.setItem('kc_gtok', JSON.stringify({ t, exp:tokenExp })); } catch {}
+  window.onGoogleReady?.();
+  return t;
+}
+const tokenVigente = () => !!accessToken && (kcBridge.isEmbedded || Date.now() < tokenExp);
+try { const g = JSON.parse(sessionStorage.getItem('kc_gtok') || 'null'); if (g && g.exp > Date.now()) { accessToken = g.t; tokenExp = g.exp; } } catch {}
+
 // 1) Navegador de escritorio: ventana emergente de Google
 function pedirTokenPopup(interactivo) {
   return new Promise((ok, fail) => {
     if (!window.google?.accounts?.oauth2) return fail(new Error('El SDK de Google aún no terminó de cargar.'));
     google.accounts.oauth2.initTokenClient({
       client_id:GOOGLE_CLIENT_ID, scope:GOOGLE_SCOPES,
-      callback:r => r.error ? fail(new Error(r.error)) : ok(accessToken = r.access_token),
+      callback:r => r.error ? fail(new Error(r.error)) : ok(guardarToken(r.access_token, r.expires_in)),
       error_callback:e => fail(new Error(e.type || 'cancelado'))
     }).requestAccessToken({ prompt:interactivo ? 'consent' : '' });
   });
@@ -133,28 +148,33 @@ function leerTokenDeLaURL() {
   const ok = h.get('state') && h.get('state') === sessionStorage.getItem('kc_oauth_state');
   history.replaceState(null, '', location.pathname + location.search); // se borra el token de la barra de direcciones
   if (!ok) return toast('Respuesta de Google no válida');
-  accessToken = h.get('access_token'); sessionStorage.setItem('kc_oauth_pending', '1');
+  guardarToken(h.get('access_token'), h.get('expires_in')); sessionStorage.setItem('kc_oauth_pending', '1');
 }
 async function pedirToken(interactivo = true) {
+  dlog('google', 'pedirToken interactivo=' + interactivo + ' · embedded=' + kcBridge.isEmbedded + ' · nativo=' + !!nativeAuth() + ' · SDK web=' + !!window.google?.accounts?.oauth2 + ' · origen=' + location.origin + ' · cliente=…' + GOOGLE_CLIENT_ID.slice(0, 12));
   if (kcBridge.isEmbedded) {   // dentro de la app: el shell hace el inicio de sesión
-    const d = await kcBridge.send('google_signin', { scopes:GOOGLE_SCOPES.split(' ') });
+    let d;
+    try { d = await kcBridge.send('google_signin', { scopes:GOOGLE_SCOPES.split(' ') }); }
+    catch (e) { derr('google', 'google_signin falló → ' + descr(e)); throw e; }
+    dlog('google', 'google_signin respondió. claves=' + Object.keys(d || {}).join(',') + ' · usuario=' + (d.user ? Object.keys(d.user).join(',') : 'NO') + ' · accessToken=' + (d.accessToken ? 'sí (' + String(d.accessToken).length + ' car.)' : 'NO'));
+    if (!d.accessToken) { derr('google', 'El shell no devolvió accessToken (revisa el serverClientId y los permisos del plugin)'); throw new Error('El shell no devolvió el token de Google'); }
     nativeUser = { name:d.user?.name, email:d.user?.email, imageUrl:d.user?.picture };
     return accessToken = d.accessToken;
   }
   const GA = nativeAuth();
   if (GA) {   // 3) App de Android con @codetrix-studio/capacitor-google-auth
-    try { await GA.initialize({ clientId:GOOGLE_CLIENT_ID, scopes:GOOGLE_SCOPES.split(' '), grantOfflineAccess:false }); } catch {}
-    nativeUser = await GA.signIn();
+    try { await GA.initialize({ clientId:GOOGLE_CLIENT_ID, scopes:GOOGLE_SCOPES.split(' '), grantOfflineAccess:false }); } catch (e) { derr('google', 'GoogleAuth.initialize → ' + descr(e)); }
+    try { nativeUser = await GA.signIn(); } catch (e) { derr('google', 'GoogleAuth.signIn → ' + descr(e)); throw e; }
     return accessToken = nativeUser.authentication.accessToken;
   }
   try { return await pedirTokenPopup(interactivo); }
-  catch (e) { if (interactivo && /popup_failed_to_open/.test(e.message)) return loginRedirect(); throw e; }
+  catch (e) { derr('google', 'popup de Google → ' + descr(e)); if (interactivo && /popup_failed_to_open/.test(e.message)) return loginRedirect(); throw e; }
 }
 async function finalizarLogin() {
   let p = nativeUser && { name:nativeUser.name, email:nativeUser.email, picture:nativeUser.imageUrl };
   if (!p) {
     const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers:auth() });
-    if (!res.ok) throw new Error('No se pudo leer el perfil de Google.');
+    if (!res.ok) { derr('google', 'userinfo → HTTP ' + res.status + ' ' + (await res.text()).slice(0, 200)); throw new Error('No se pudo leer el perfil de Google.'); }
     p = await res.json();
   }
   save('gsession', { name:p.name, email:p.email, picture:p.picture });
@@ -165,7 +185,7 @@ async function iniciarSesion() {
   try {
     if (location.protocol === 'file:' && !nativeAuth()) throw new Error('abre la app desde https o localhost');
     await pedirToken(true); await finalizarLogin();
-  } catch (e) { toast('No se pudo iniciar sesión con Google (' + e.message + ')'); }
+  } catch (e) { derr('google', 'iniciarSesion falló → ' + descr(e)); toast('No se pudo iniciar sesión con Google (' + (e?.message || e?.error || e) + ')' + (kcDev.on ? ' · mira la consola' : '')); }
 }
 const googleEntry = () => gSession() ? googleSettings() : iniciarSesion();
 
@@ -192,7 +212,7 @@ function googleSettings() {
   };
   $('#gout').onclick = () => {
     if (accessToken && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(accessToken, () => {});
-    accessToken = null; if (kcBridge.isEmbedded) kcBridge.send('google_signout').catch(() => {}); window.Capacitor?.Plugins?.GoogleAuth?.signOut?.(); localStorage.removeItem('cdp_gsession'); backupMenu(); toast('Sesión cerrada (tus eventos siguen aquí)');
+    accessToken = null; tokenExp = 0; try { sessionStorage.removeItem('kc_gtok'); } catch {} if (kcBridge.isEmbedded) kcBridge.send('google_signout').catch(() => {}); window.Capacitor?.Plugins?.GoogleAuth?.signOut?.(); localStorage.removeItem('cdp_gsession'); backupMenu(); toast('Sesión cerrada (tus eventos siguen aquí)');
   };
 }
 // Al volver de la página de Google (modo celular): terminar de iniciar sesión

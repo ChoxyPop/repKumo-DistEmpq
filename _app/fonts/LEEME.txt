@@ -1,0 +1,4 @@
+Para que la app NO use la fuente del sistema del celular, copia aquí estos archivos de Nunito (woff2, subset latin):
+  nunito-600.woff2   nunito-800.woff2   nunito-900.woff2
+Se pueden bajar desde https://fonts.google.com/specimen/Nunito (Download family) o desde fontsource/@fontsource/nunito.
+Si no están, la app usa Nunito desde Google Fonts como hasta ahora.
