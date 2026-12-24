@@ -122,6 +122,12 @@ Eventos que se repiten|Repeating events
 Diario, mensual, anual o cada cierta cantidad de días.|Daily, monthly, yearly or every few days.
 Imagen para compartir|Shareable image
 Crea imágenes lindas con fondos y formatos a elegir, listas para tus redes o mensajes.|Create beautiful images with backgrounds and formats of your choice, ready for your socials or messages.
+Ver cómo funciona|See how it works
+Pásale uno o varios eventos a un amigo con un código y los importa en su app.|Send one or several events to a friend with a code and they import them in their app.
+Eventos de día fijo|Fixed-day events
+Para fechas como el tercer domingo de octubre: se calculan solas cada año.|For dates like the third Sunday of October: they are calculated automatically every year.
+Licencias|Licenses
+Español, English y Português|Español, English and Português
 Compartir eventos|Share events
 Pásale un evento a un amigo con un código o enlace y lo importa en su app.|Send an event to a friend with a code or link and they import it in their app.
 Sonido de celebración|Celebration sound
@@ -151,9 +157,9 @@ No. Tus eventos se guardan solo en tu dispositivo. Si no usas el inicio de sesi�
 ¿Cómo hago una copia de seguridad de mis cuentas atrás?|How do I back up my countdowns?
 Puedes exportar un archivo TXT o iniciar sesión con Google para respaldar tus datos en tu propio Google Drive.|You can export a TXT file or sign in with Google to back up your data to your own Google Drive.
 ¿Se sincroniza automáticamente con Google Drive?|Does it sync automatically with Google Drive?
-Si inicias sesión con Google, KumoCount puede sincronizar tus eventos de forma automática en una carpeta privada de tu Drive. También puedes sincronizar a mano o borrar la copia cuando quieras.|If you sign in with Google, KumoCount can sync your events automatically to a private folder in your Drive. You can also sync manually or delete the copy whenever you want.
+Si inicias sesión con Google, KumoCount puede sincronizar tus eventos en una carpeta privada de tu Drive. La sincronización automática dura cerca de una hora: por seguridad, Google cierra la sesión pasado ese tiempo y hay que volver a iniciar sesión. También puedes sincronizar a mano o borrar la copia cuando quieras.|If you sign in with Google, KumoCount can sync your events to a private folder in your Drive. Automatic sync lasts about an hour: for security, Google ends the session after that and you need to sign in again. You can also sync manually or delete the copy whenever you want.
 ¿Puedo usar KumoCount en el navegador y en Android?|Can I use KumoCount in the browser and on Android?
-La versión web todavía está en desarrollo (muy pronto). Para Android, la app está en prueba cerrada en Google Play: puedes unirte desde Descargar app.|The web version is still in development (coming very soon). On Android, the app is in closed testing on Google Play: you can join from Download app.
+La versión web todavía está en desarrollo (muy pronto). Para Android, la app está en prueba cerrada en Google Play: puedes unirte desde Descargar app.|The web version is still in development (coming soon). On Android, the app is in closed testing on Google Play: you can join from Download app.
 ¿Qué puedo personalizar en cada cuenta atrás?|What can I customize in each countdown?
 El estilo de progreso (barra, agua con olas, burbujas, batería o reloj de arena), la imagen de fondo del círculo, los colores, la fuente, las etiquetas, una descripción y si se repite.|The progress style (bar, water with waves, bubbles, battery or hourglass), the circle's background image, colors, font, tags, a description and whether it repeats.
 ¿Puedo elegir cuándo me avisa de un evento?|Can I choose when I'm notified about an event?

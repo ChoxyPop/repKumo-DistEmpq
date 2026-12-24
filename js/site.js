@@ -6,13 +6,13 @@ const icon = n => `<i data-lucide="${n}"></i>`;
 
 // ----- Encabezado y pie (se repiten en todas las páginas) -----
 $('#hdr').innerHTML = `<div class="max-w-5xl mx-auto px-5 py-3 flex items-center gap-3">
- <a href="/" class="flex items-center gap-2 mr-auto text-xl font-black no-underline"><img src="img/logo.svg" alt="KumoCount" class="h-10 w-auto" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'☁️',className:'text-3xl'}))"><span class="hidden sm:inline text-[#58cc02]">KumoCount</span></a>
+ <a href="/" class="flex items-center gap-2 mr-auto text-xl font-black no-underline"><img src="img/logo.svg" alt="KumoCount" class="h-10 w-auto" onerror="this.remove()"><span class="hidden sm:inline text-[#58cc02]">KumoCount</span></a>
  <a href="/contacto" class="btn ghost !py-2 !px-3 text-sm" aria-label="Contacto">${icon('mail')}<span class="hidden sm:inline">Contacto</span></a>
  <button id="lang" class="btn ghost !py-2 !px-3 text-sm" aria-label="Language">${icon('languages')}<span>${LANG === 'en' ? 'ES' : 'EN'}</span></button>
  <button id="theme" class="btn ghost !py-2 !px-3" aria-label="Cambiar tema">${icon('moon')}</button>
- <a href="/app/" class="btn !py-2 text-sm">${icon('rocket')}<span class="hidden sm:inline">Abrir app</span></a></div>`;
+ <a href="/prueba-cerrada" class="btn !py-2 text-sm">${icon('smartphone')}<span class="hidden sm:inline">Descargar app</span></a></div>`;
 $('#ftr').innerHTML = `<div class="max-w-5xl mx-auto px-5 py-10 mt-10 border-t-2 text-center space-y-4" style="border-color:var(--line)">
- <div class="flex flex-wrap justify-center gap-x-6 gap-y-2"><a href="/terminos">Términos y condiciones</a><a href="/privacidad">Política de privacidad</a><a href="/contacto">Contacto</a><a href="${KOFI}" target="_blank" rel="noopener">Ko-fi</a></div>
+ <div class="flex flex-wrap justify-center gap-x-6 gap-y-2"><a href="/terminos">Términos y condiciones</a><a href="/privacidad">Política de privacidad</a><a href="/licencias">Licencias</a><a href="/contacto">Contacto</a><a href="${KOFI}" target="_blank" rel="noopener">Ko-fi</a></div>
  <p class="mute">Hecho con cariño por ChoxyPop · © ${new Date().getFullYear()} KumoCount</p></div>`;
 for (const [id, url] of [['kofi', KOFI]]) { const a = $('#' + id); if (a) a.href = url; }
 
@@ -28,7 +28,7 @@ $('#theme').onclick = () => {
 };
 
 // ----- Círculos (mismos 5 estilos de la app) -----
-const edge = h => { const n = parseInt(h.slice(1), 16); return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255) > 150 ? '#1b1032' : '#fff'; };
+const edge = h => { const n = parseInt(h.slice(1), 16); return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255) > 150 ? '#131f24' : '#fff'; };
 const wave = c => `<svg viewBox="0 0 400 200" preserveAspectRatio="none"><path fill="${c}" d="M0 10Q50 0 100 10T200 10T300 10T400 10V200H0Z"/></svg>`;
 const HG = 'M0 0H100C100 30 54 40 54 50C54 60 100 70 100 100H0C0 70 46 60 46 50C46 40 0 30 0 0Z';
 document.body.insertAdjacentHTML('beforeend', `<svg width="0" height="0" style="position:absolute"><clipPath id="hg"><path d="${HG}"/></clipPath></svg>`);
@@ -66,11 +66,11 @@ if (pv) {
   pv.innerHTML = `<p class="text-center text-sm mute flex gap-2 justify-center items-center">${icon('eye')}Vista previa · pruébala</p>
    <div id="pvc" class="w-56 mx-auto my-3"></div><p class="text-center font-black text-lg">Mi cumpleaños</p>
    <div class="grid grid-cols-5 gap-2 mt-4">${STYLES.map(([v,l,i]) => `<button class="btn ghost !px-0 !py-2 text-xs flex-col" data-style="${v}">${icon(i)}${l}</button>`).join('')}</div>
-   <div class="flex flex-wrap justify-center items-center gap-2 mt-5">${dots('bar',['#58cc02','#1cb0f6','#ce82ff','#ff9600','#ff4b4b','#ffc800'])}<span class="w-2"></span>${dots('bg',['#ffffff','#f3e8ff','#281a47'])}</div>
+   <div class="flex flex-wrap justify-center items-center gap-2 mt-5">${dots('bar',['#58cc02','#1cb0f6','#ff9600','#ff4b4b','#ffc800','#ff6fae'])}<span class="w-2"></span>${dots('bg',['#ffffff','#eef4f7','#1f2f36'])}</div>
    <label class="block mt-4 text-sm mute">Progreso<input id="pvf" type="range" min="5" max="100" value="65" aria-label="Progreso del evento"></label>`;
   const draw = () => {
-    const dark = st.bg === '#281a47', n = Math.max(1, Math.round(st.f*120));
-    drawCircle($('#pvc'), { style:st.style, bar:st.bar, bg:st.bg, nc:dark?'#ffffff':st.bar, tc:dark?'#e9d5ff':'#777777', f:st.f, n, unit:n===1?'día':'días', sub:'3 horas' }, false);
+    const dark = st.bg === '#1f2f36', n = Math.max(1, Math.round(st.f*120));
+    drawCircle($('#pvc'), { style:st.style, bar:st.bar, bg:st.bg, nc:dark?'#ffffff':st.bar, tc:dark?'#d5f3ff':'#777777', f:st.f, n, unit:n===1?'día':'días', sub:'3 horas' }, false);
     pv.querySelectorAll('[data-style]').forEach(b => b.classList.toggle('on', b.dataset.style === st.style));
     pv.querySelectorAll('.dot').forEach(b => b.classList.toggle('pick', b.dataset.v === st[b.dataset.k]));
   };
