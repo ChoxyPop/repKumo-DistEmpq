@@ -1,0 +1,17 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.kumocount.app",
+      "sha256_cert_fingerprints": [
+        "46:A7:F3:5C:EC:BF:FF:DC:0D:1C:50:94:AD:AB:FD:35:E2:A3:B7:A8:E8:D2:25:CC:58:80:0F:A0:DF:4B:B5:88",
+        "A5:5B:18:34:54:D5:52:A6:10:49:C1:6B:9B:28:30:4F:5E:82:27:DB:A1:CC:9D:71:AF:36:37:4A:35:32:43:DA",
+        "86:87:43:5E:3C:0E:62:74:D0:B7:FE:69:D4:FF:4D:57:E9:14:44:93:1A:76:8E:F5:7A:39:97:B1:96:43:AE:2B"
+      ]
+    }
+  }
+]
