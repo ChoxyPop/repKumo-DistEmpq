@@ -6,7 +6,7 @@ const icon = n => `<i data-lucide="${n}"></i>`;
 
 // ----- Encabezado y pie (se repiten en todas las páginas) -----
 $('#hdr').innerHTML = `<div class="max-w-5xl mx-auto px-5 py-3 flex items-center gap-3">
- <a href="/" class="flex items-center gap-2 mr-auto text-xl font-black no-underline"><img src="img/logo.svg" alt="KumoCount" class="h-10 w-auto" onerror="this.remove()"><span class="hidden sm:inline text-[#58cc02]">KumoCount</span></a>
+ <a href="/" class="flex items-center gap-2 mr-auto text-xl font-black no-underline"><img src="img/icono.svg" alt="KumoCount" class="h-10 w-auto" onerror="this.remove()"><span class="hidden sm:inline text-[#58cc02]">KumoCount</span></a>
  <a href="/contacto" class="btn ghost !py-2 !px-3 text-sm" aria-label="Contacto">${icon('mail')}<span class="hidden sm:inline">Contacto</span></a>
  <button id="lang" class="btn ghost !py-2 !px-3 text-sm" aria-label="Language">${icon('languages')}<span>${LANG === 'en' ? 'ES' : 'EN'}</span></button>
  <button id="theme" class="btn ghost !py-2 !px-3" aria-label="Cambiar tema">${icon('moon')}</button>
@@ -110,3 +110,31 @@ if (form) form.onsubmit = async e => {
   btn.disabled = false;
 };
 if (window.lucide) lucide.createIcons();
+
+// ----- Bolas de colores del fondo (como en la app) -----
+document.body.insertAdjacentHTML('afterbegin', [
+  ['#58cc02', 160, '-4rem', '6rem', 'left'], ['#1cb0f6', 224, '-6rem', '33%', 'right'],
+  ['#ffc800', 112, '1.5rem', '4rem', 'left', 1], ['#1cb0f6', 64, '2.5rem', '5rem', 'right']
+].map(([c, s, x, y, side, bottom], i) => `<div class="deco float" style="width:${s}px;height:${s}px;background:${c};${side}:${x};${bottom ? 'bottom' : 'top'}:${y};animation-delay:-${i}s"></div>`).join(''));
+
+// ----- Kumo: aparece donde haya un [data-kumo] -----
+// data-kumo="texto del globo" · data-mood="open|happy|wink"
+if (typeof kcMascot !== 'undefined') document.querySelectorAll('[data-kumo]').forEach(box => {
+  const msc = box.querySelector('.kmasc'), bub = box.querySelector('.kbub');
+  const m = kcMascot.mount(msc, { bg: false, ring: '#58cc02', track: 'rgba(88,204,2,.22)', mood: 'open', progress: .7, idle: true });
+  const lines = (box.dataset.kumo || '').split('|').map(t => T(t));
+  let n = 0, job = 0;
+  const say = txt => { const id = ++job; bub.textContent = ''; let i = 0; m.talk && m.talk(Math.min(2200, txt.length * 45));
+    (function step() { if (id !== job) return; bub.textContent = txt.slice(0, ++i); if (i < txt.length) setTimeout(step, 28); })(); };
+  const first = () => say(lines[0]);
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); setTimeout(() => { m.wink && m.wink(); setTimeout(first, 500); }, 300); } }).observe(box);
+  msc.onclick = () => { n = (n + 1) % lines.length; (n % 2 ? m.wink : m.bounce)(); say(lines[n]); };
+  if (box.hasAttribute('data-look')) addEventListener('pointermove', e => { const r = msc.getBoundingClientRect(); m.look(Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / 300))); }, { passive: true });
+});
+
+// Kumo grande de la sección "Conoce a Kumo": guiña al tocarlo
+if (typeof kcMascot !== 'undefined') document.querySelectorAll('[data-kmain]').forEach(el => {
+  const m = kcMascot.mount(el, { bg: false, ring: '#58cc02', track: 'rgba(88,204,2,.22)', mood: 'open', progress: 0, idle: true }); let k = 0;
+  el.style.cursor = 'pointer'; el.onclick = () => { (k++ % 2 ? m.bounce : m.wink)(); };
+  new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); m.progress(.7, 1400); } }).observe(el);   // el aro llega a 70 %, como en el logo
+});

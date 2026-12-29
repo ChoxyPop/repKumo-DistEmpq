@@ -203,6 +203,22 @@ Acepta e instala|Accept and install
 Con el botón «Unirme a la prueba cerrada», desde tu Android y con esa misma cuenta, acepta ser tester y descarga KumoCount desde Google Play.|Use the "Join the closed test" button from your Android with that same account, accept being a tester and download KumoCount from Google Play.
 Google Play me dice «no encontrado», ¿qué hago?|Google Play says "not found", what do I do?
 Significa que tu cuenta todavía no está en mi lista de testers. Envíame el correo de tu cuenta de Google Play a kumocount@choxypop.com o por WhatsApp y te agrego. Después vuelve a abrir el enlace de la prueba cerrada con esa misma cuenta.|It means your account isn't on my testers list yet. Send me the email of your Google Play account at kumocount@choxypop.com or on WhatsApp and I'll add you. Then open the closed test link again with that same account.
+¡Hola! Soy Kumo. Te ayudo a no olvidar lo que importa.|Hi! I'm Kumo. I help you remember what matters.
+Toca un círculo y mira cómo cambia.|Tap a circle and watch it change.
+Gratis, sin anuncios y sin trucos.|Free, no ads and no tricks.
+Tu guía dentro de la app|Your guide inside the app
+Conoce a|Meet
+Kumo es la mascota de KumoCount y te acompaña dentro de la app: te da la bienvenida, te enseña a crear tu primer evento y a activar los avisos con un tutorial opcional, y te avisa cuando hay novedades o una versión nueva.|Kumo is KumoCount's mascot and goes with you inside the app: it welcomes you, shows you how to create your first event and turn on reminders with an optional tutorial, and lets you know about news or a new version.
+Tutorial opcional al empezar, que puedes repetir desde Ajustes|Optional tutorial at the start, which you can repeat from Settings
+Mensajes claros cuando algo necesita tu atención|Clear messages when something needs your attention
+Y se alegra cuando llega tu evento|And it cheers when your event arrives
+Tutorial con Kumo|Tutorial with Kumo
+Una guía opcional para crear tu primer evento y activar los avisos, que puedes repetir cuando quieras.|An optional guide to create your first event and turn on reminders, which you can repeat anytime.
+¿Dónde puedo usar KumoCount?|Where can I use KumoCount?
+KumoCount es una app para Android y está en prueba cerrada en Google Play: puedes unirte desde Descargar app. La versión web está en desarrollo.|KumoCount is an Android app and is in closed testing on Google Play: you can join from Download app. The web version is in development.
+Aquí no hay nada. ¡Ni un solo evento!|There's nothing here. Not a single event!
+¡Gracias por querer probarme! Tu ayuda cuenta mucho.|Thanks for wanting to try me! Your help means a lot.
+Son 14 días seguidos usando la app.|It's 14 days in a row using the app.
 Contacto|Contact
 Sin instalar nada|Nothing to install
 Tus datos en tu dispositivo|Your data on your device

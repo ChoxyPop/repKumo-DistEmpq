@@ -21,8 +21,9 @@ input,select,textarea{width:100%;margin-top:6px;background:var(--bg);color:var(-
 input:focus,select:focus,textarea:focus{border-color:#1cb0f6;box-shadow:0 0 0 4px #1cb0f633}
 .sel{position:relative;display:block}.sel select{appearance:none;padding-right:44px}.sel i,.sel svg{position:absolute;right:14px;top:50%;margin-top:-10px;pointer-events:none}
 .deco{position:fixed;z-index:-1;border-radius:50%;opacity:.16;pointer-events:none}
-.float{animation:float 3.5s ease-in-out infinite}
-@keyframes float{50%{transform:translateY(-12px) rotate(3deg)}}
+.float{animation:float 2.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px) rotate(4deg)}}
+.deco{will-change:transform}
 .reveal{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s ease-out}
 .reveal.in{opacity:1;transform:none}
 .legal h1{font-size:2rem;font-weight:900}.legal h2{font-size:1.2rem;font-weight:900;margin:1.6rem 0 .5rem;color:#58cc02}
@@ -85,3 +86,18 @@ html{scrollbar-width:thin;scrollbar-color:#1cb0f688 transparent}
 .pbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#58cc02,#89e219);animation:pfill 2.6s .3s cubic-bezier(.3,1,.4,1) forwards;position:relative;overflow:hidden}
 .pbar i::after{content:"";position:absolute;top:0;bottom:0;width:30%;background:linear-gradient(90deg,transparent,#fff8,transparent);animation:shine 2.2s ease-in-out infinite}
 @keyframes pfill{to{width:85%}}
+
+/* Kumo (personaje) y su globo de diálogo */
+.kwrap{display:flex;align-items:flex-end;gap:14px}
+.kmasc{flex:none;width:96px;height:96px;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:50%}
+.kbub{position:relative;flex:1;min-width:0;background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:20px;padding:12px 16px;font-size:15.5px;line-height:1.35;font-weight:700;margin-bottom:14px;min-height:62px;display:flex;align-items:center}
+.kbub::before,.kbub::after{content:"";position:absolute;left:-10px;bottom:22px;width:16px;height:16px;transform:rotate(45deg);border-radius:0 0 0 4px}
+.kbub::before{background:var(--line);left:-11px;bottom:19px}
+.kbub::after{background:var(--card);bottom:22px;left:-8px;width:15px;height:15px}
+.kbub b{color:#58cc02;font-weight:900}
+.kbig .kmasc{width:150px;height:150px}
+.kcol{display:flex;flex-direction:column;align-items:center;gap:14px}
+.kcol .kbub{flex:none;margin:0;max-width:22rem;text-align:left}
+.kcol .kbub::before,.kcol .kbub::after{left:50%;bottom:auto;top:-9px;margin-left:-8px;border-radius:4px 0 0 0}
+.kcol .kbub::before{top:-11px;margin-left:-9px}
+@media (prefers-reduced-motion:reduce){.float:not(.deco){animation:none}}
